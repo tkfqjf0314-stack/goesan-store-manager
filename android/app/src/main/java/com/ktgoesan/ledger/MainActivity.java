@@ -48,20 +48,25 @@ import java.util.Locale;
  *
  * <p>웹 장부(https://tkfqjf0314-stack.github.io/goesan-store-manager/)를 WebView로 띄우되
  * FLAG_SECURE로 스크린샷·화면 녹화·최근 앱 미리보기를 차단한다.</p>
+ *
+ * <p>v2.1.3 — 새 주소(Cloudflare Pages)로 옮기고, 매장 비밀번호 게이트가 세우는
+ * {@code ktgate} 쿠키(90일)를 WebView 가 그대로 받아 두도록 쿠키 저장을 확실히 한다.
+ * 비밀번호는 첫 접속 때 한 번 직접 입력하며 앱 코드에는 넣지 않는다.</p>
  */
 public class MainActivity extends Activity {
 
     private static final String APP_URL = "https://tkfqjf0314-stack.github.io/goesan-store-manager/";
     private static final String APP_HOST = "tkfqjf0314-stack.github.io";
+    /** 깃허브 페이지 하위 경로 — 이 경로 안에서만 앱 안에서 연다. */
     private static final String APP_PATH = "/goesan-store-manager";
-    private static final String UA_SUFFIX = " KTGoesanLedgerApp/1.0";
-    private static final String BRIDGE_NAME = "KTGoesanApp";
-    /** 예전 이름 — 웹 장부가 window.KTChilgeumApp 도 확인하므로 같은 다리를 하나 더 걸어 둔다 */
-    private static final String LEGACY_BRIDGE_NAME = "KTChilgeumApp";
+    private static final String UA_SUFFIX = " KTGoesanLedgerApp/2.1.3";
+    private static final String BRIDGE_NAME = "KTChilgeumApp";
     /** v2 — 웹 장부가 관리자 모드에서만 캡처를 허용하도록 부르는 다리 */
     private static final String SECURE_BRIDGE_NAME = "KtSecure";
     /** v2.1 — 관리자 새 개통 알림 다리(웹 v82). 기존 KTChilgeumApp 에도 같은 함수가 있다. */
     private static final String STORE_BRIDGE_NAME = "KTStoreBridge";
+    /** v2.1.2 — 관리자 지문(생체인증) 다리. 기본은 꺼짐 — 등록한 기기에서만 동작한다. */
+    private static final String BIO_BRIDGE_NAME = "KTBiometric";
     private static final String SAVE_FOLDER = "KT괴산점개통장부";
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_WRITE_STORAGE = 1002;
@@ -75,6 +80,8 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> pendingFileCallback;
     private long lastBackPressedAt = 0L;
     private boolean askedNotifications = false;
+    /** v2.1.2 — 관리자 PIN(또는 지문)으로 관리자 모드에 들어간 시각 + 10분. 이 안에서만 지문 등록을 받는다. */
+    private long adminSessionUntil = 0L;
 
     private String pendingSaveName;
     private String pendingSaveMime;
@@ -158,9 +165,9 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptCookie(true);
 
         webView.addJavascriptInterface(new AppBridge(), BRIDGE_NAME);
-        webView.addJavascriptInterface(new AppBridge(), LEGACY_BRIDGE_NAME);
         webView.addJavascriptInterface(new SecureBridge(), SECURE_BRIDGE_NAME);
         webView.addJavascriptInterface(new StoreBridge(), STORE_BRIDGE_NAME);
+        webView.addJavascriptInterface(new BiometricBridge(), BIO_BRIDGE_NAME);
         webView.setWebViewClient(new AppWebViewClient());
         webView.setWebChromeClient(new AppChromeClient());
         webView.setDownloadListener(new AppDownloadListener());
@@ -347,6 +354,15 @@ public class MainActivity extends Activity {
                 request.addRequestHeader("User-Agent",
                         (userAgent == null || userAgent.isEmpty())
                                 ? webView.getSettings().getUserAgentString() : userAgent);
+                // v2.1.3 — 매장 비밀번호 게이트(ktgate 쿠키) 안의 파일을 DownloadManager 로 받을 때도
+                //          WebView 쿠키를 같이 보낸다. 없으면 "인증이 필요합니다" 401 본문이 파일로 저장된다.
+                try {
+                    String gateCookie = CookieManager.getInstance().getCookie(url);
+                    if (gateCookie != null && !gateCookie.isEmpty()) {
+                        request.addRequestHeader("Cookie", gateCookie);
+                    }
+                } catch (Throwable ignored) {
+                }
                 request.setMimeType(mimeType);
                 request.setTitle(fileName);
                 request.setNotificationVisibility(
@@ -391,7 +407,35 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String appVersion() {
-            return "1.0.0";
+            return "2.1.3";
+        }
+
+        /** v2.1.1 — 알림·배터리·알람 상태(진단용 한 줄 JSON) */
+        @JavascriptInterface
+        public String notifyStatus() {
+            return NotifyStore.statusJson(MainActivity.this);
+        }
+
+        /** v2.1.1 — 테스트 알림 */
+        @JavascriptInterface
+        public void notifyTest() {
+            NotifyStore.notifyNow(MainActivity.this, "🔔 알림 테스트",
+                    "이 알림이 보이면 앱 밖 알림이 정상입니다.");
+        }
+
+        /** v2.1.1 — 배터리 제한 풀기 설정 화면 */
+        @JavascriptInterface
+        public void requestBatteryExempt() {
+            runOnUiThread(() -> {
+                NotifyStore.prefs(MainActivity.this).edit().remove("batteryAsked").apply();
+                NotifyStore.requestBatteryExemptIfNeeded(MainActivity.this);
+            });
+        }
+
+        /** v2.1.1 — 알림 설정 화면 열기 */
+        @JavascriptInterface
+        public void openNotificationSettings() {
+            NotifyStore.openNotificationSettings(MainActivity.this);
         }
 
         /* ── v2.1 — 관리자 새 개통 알림 (웹 v82) ───────────────────────── */
@@ -404,13 +448,16 @@ public class MainActivity extends Activity {
 
         /**
          * 관리자 알림 켜짐/꺼짐 + 공용 장부 접속 정보(주소·매장 PIN·기기).
-         * 앱을 닫아 둔 동안의 백그라운드 확인(JobScheduler)은 이 값으로만 동작한다.
+         * 앱을 닫아 둔 동안의 백그라운드 확인은 이 값으로만 동작한다.
          */
         @JavascriptInterface
         public void setAdminNotify(boolean on, String url, String pin, String deviceId, String name) {
             NotifyStore.setConfig(MainActivity.this, on, url, pin, deviceId, name);
             if (on) {
-                runOnUiThread(MainActivity.this::requestNotificationPermissionIfNeeded);
+                runOnUiThread(() -> {
+                    requestNotificationPermissionIfNeeded();
+                    NotifyStore.requestBatteryExemptIfNeeded(MainActivity.this);
+                });
             }
         }
 
@@ -456,13 +503,44 @@ public class MainActivity extends Activity {
         public void setAdminNotify(boolean on, String url, String pin, String deviceId, String name) {
             NotifyStore.setConfig(MainActivity.this, on, url, pin, deviceId, name);
             if (on) {
-                runOnUiThread(MainActivity.this::requestNotificationPermissionIfNeeded);
+                runOnUiThread(() -> {
+                    requestNotificationPermissionIfNeeded();
+                    NotifyStore.requestBatteryExemptIfNeeded(MainActivity.this);
+                });
             }
         }
 
         @JavascriptInterface
         public boolean isAdminNotify() {
             return NotifyStore.enabled(MainActivity.this);
+        }
+
+        /** v2.1.1 — 알림·배터리·알람 상태(진단용 한 줄 JSON) */
+        @JavascriptInterface
+        public String notifyStatus() {
+            return NotifyStore.statusJson(MainActivity.this);
+        }
+
+        /** v2.1.1 — 테스트 알림 */
+        @JavascriptInterface
+        public void notifyTest() {
+            NotifyStore.notifyNow(MainActivity.this, "🔔 알림 테스트",
+                    "이 알림이 보이면 앱 밖 알림이 정상입니다.");
+        }
+
+        /** v2.1.1 — 배터리 제한 풀기 설정 화면 */
+        @JavascriptInterface
+        public void requestBatteryExempt() {
+            runOnUiThread(() -> {
+                NotifyStore.prefs(MainActivity.this).edit().remove("batteryAsked").apply();
+                NotifyStore.requestBatteryExemptIfNeeded(MainActivity.this);
+            });
+        }
+
+        /** v2.1.1 — 알림 설정 화면 열기 */
+        @JavascriptInterface
+        public void openNotificationSettings() {
+            NotifyStore.openNotificationSettings(MainActivity.this);
         }
 
         @JavascriptInterface
@@ -474,6 +552,105 @@ public class MainActivity extends Activity {
         public void markNotified(String id, String stamp) {
             NotifyStore.markNotified(MainActivity.this, id, stamp);
         }
+    }
+
+    /**
+     * v2.1.2 — 관리자 지문(생체인증) 다리.
+     *
+     * <p>웹 장부가 부르는 이름은 {@code window.KTBiometric} 이다.</p>
+     * <ul>
+     *   <li>{@code state()} — 이 기기의 지문 상태(한 줄 JSON)</li>
+     *   <li>{@code markAdminUnlocked()} — 관리자 PIN(또는 지문)으로 관리자 모드에 들어왔다고 알린다
+     *       (앱을 켠 뒤 10분 안에만 지문 등록을 받는다)</li>
+     *   <li>{@code prompt(id)} — 지문 확인 창. 결과는 {@code window.__ktBioCb(id, 상태)} 로 돌아온다</li>
+     *   <li>{@code enable(id, name)} — 지문 확인을 한 번 통과하면 <b>이 기기에만</b> 등록</li>
+     *   <li>{@code disable(id)} — 등록 해제(언제든)</li>
+     * </ul>
+     */
+    public class BiometricBridge {
+
+        @JavascriptInterface
+        public String state() {
+            try {
+                return BiometricGate.stateJson(MainActivity.this);
+            } catch (Throwable e) {
+                return "{}";
+            }
+        }
+
+        /** 관리자 PIN 또는 지문으로 관리자 모드에 들어온 직후 웹이 부른다 */
+        @JavascriptInterface
+        public void markAdminUnlocked() {
+            adminSessionUntil = System.currentTimeMillis() + 10 * 60 * 1000L;
+        }
+
+        /** 관리자 모드를 잠그면 새 등록만 막는다 — 이미 켠 등록은 그대로 */
+        @JavascriptInterface
+        public void markAdminLocked() {
+            adminSessionUntil = 0L;
+        }
+
+        /** 지문으로 관리자 모드 열기 — 등록된 기기에서만 창이 뜬다 */
+        @JavascriptInterface
+        public void prompt(final String cbId) {
+            runOnUiThread(() -> {
+                if (!BiometricGate.enabled(MainActivity.this)) {
+                    bioResult(cbId, "off");
+                    return;
+                }
+                BiometricGate.prompt(MainActivity.this,
+                        "관리자 모드 열기",
+                        "등록한 지문으로 관리자 모드를 엽니다",
+                        "비밀번호로 열기",
+                        code -> bioResult(cbId, BiometricGate.codeText(code)));
+            });
+        }
+
+        /** 이 기기에서 지문으로 관리자 열기 켜기 — 지문 확인까지 통과해야 저장된다 */
+        @JavascriptInterface
+        public void enable(final String cbId, final String adminName) {
+            runOnUiThread(() -> {
+                if (System.currentTimeMillis() > adminSessionUntil) {
+                    bioResult(cbId, "locked");
+                    return;
+                }
+                if (!BiometricGate.hardwareReady(MainActivity.this)) {
+                    bioResult(cbId, "unavailable");
+                    return;
+                }
+                BiometricGate.prompt(MainActivity.this,
+                        "지문으로 관리자 열기 켜기",
+                        "이 기기에서 관리자 모드를 지문으로 엽니다 · 지문을 한 번 확인해 주세요",
+                        "취소",
+                        code -> {
+                            if (code == BiometricGate.RESULT_OK) {
+                                BiometricGate.markEnabled(MainActivity.this, adminName);
+                                bioResult(cbId, "ok");
+                            } else {
+                                bioResult(cbId, BiometricGate.codeText(code));
+                            }
+                        });
+            });
+        }
+
+        /** 이 기기의 지문 등록 해제 */
+        @JavascriptInterface
+        public void disable(final String cbId) {
+            runOnUiThread(() -> {
+                BiometricGate.disable(MainActivity.this);
+                bioResult(cbId, "off");
+            });
+        }
+    }
+
+    /** 지문 창 결과를 웹으로 돌려준다 — window.__ktBioCb(id, 상태) */
+    private void bioResult(final String cbId, final String status) {
+        if (cbId == null || !cbId.matches("[A-Za-z0-9_-]{1,40}")) return;
+        final String safeStatus = status == null ? "fail" : status.replaceAll("[^a-z]", "");
+        final String js = "try{if(window.__ktBioCb){window.__ktBioCb('" + cbId + "','" + safeStatus + "');}}catch(e){}";
+        runOnUiThread(() -> {
+            if (webView != null) webView.evaluateJavascript(js, null);
+        });
     }
 
     /**
@@ -697,6 +874,16 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_NOTIFICATIONS) {
+            /* v2.1.1 — 알림을 거부했으면 조용히 넘기지 않고 설정 화면으로 안내한다 */
+            boolean granted = grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (!granted) {
+                toastAsync("알림 권한이 없어 새 개통 알림이 뜨지 않습니다. 설정에서 알림을 허용해 주세요.");
+                NotifyStore.openNotificationSettings(this);
+            }
+            return;
+        }
         if (requestCode != REQ_WRITE_STORAGE) {
             return;
         }
@@ -778,6 +965,12 @@ public class MainActivity extends Activity {
         // v2 — 앱이 뒤로 가면 관리자 모드여도 최근 앱 미리보기에는 장부가 남지 않게 다시 가린다.
         //      돌아오면(onResume) 웹이 마지막으로 요청한 상태(관리자=허용)를 그대로 되살린다.
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        // v2.1.3 — 매장 비밀번호 게이트 쿠키(90일)를 디스크에 바로 써 둔다.
+        //          앱을 강제 종료해도 다음에 비밀번호를 다시 묻지 않게.
+        try {
+            CookieManager.getInstance().flush();
+        } catch (Throwable ignored) {
+        }
         if (webView != null) {
             webView.onPause();
         }
@@ -794,6 +987,11 @@ public class MainActivity extends Activity {
         }
         if (NotifyStore.enabled(this)) {
             NotifyStore.schedule(this);
+            /* v2.1.1 — 알림 권한을 아직 허용하지 않았으면 다시 묻고, 배터리 제한은 한 번만 풀도록 부탁한다 */
+            if (!NotifyStore.canNotify(this)) {
+                requestNotificationPermissionIfNeeded();
+            }
+            NotifyStore.requestBatteryExemptIfNeeded(this);
         }
         if (webView != null) {
             webView.onResume();
@@ -826,6 +1024,7 @@ public class MainActivity extends Activity {
             webView.removeJavascriptInterface(BRIDGE_NAME);
             webView.removeJavascriptInterface(SECURE_BRIDGE_NAME);
             webView.removeJavascriptInterface(STORE_BRIDGE_NAME);
+            webView.removeJavascriptInterface(BIO_BRIDGE_NAME);
             webView.destroy();
             webView = null;
         }

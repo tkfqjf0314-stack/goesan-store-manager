@@ -30,7 +30,7 @@ import java.util.TimeZone;
  * {@code list_months}(달별 건수·체크섬, 수십 KB)를 물어 <b>바뀐 달만</b> {@code list_month} 로 받는다.
  * 새 건·수정 건이 있으면 웹 장부와 같은 문구로 상단 알림을 띄운다.</p>
  *
- * <p><b>동작 조건</b> — {@link NotifyStore} 의 {@code enabled} 는 웹 장부에서 관리자 PIN(0525)을
+ * <p><b>동작 조건</b> — {@link NotifyStore} 의 {@code enabled} 는 웹 장부에서 관리자 PIN을
  * 통과했을 때만 true 가 된다. 직원 폰은 이 값이 false 라 job 이 아무 것도 하지 않는다.
  * 기준선(어디까지 알았는지)도 웹과 똑같은 JSON 을 쓴다({@code setNotifySeen}).</p>
  */

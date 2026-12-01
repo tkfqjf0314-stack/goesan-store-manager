@@ -8,10 +8,10 @@ KT 텔나라네트웍 괴산점 개통장부 웹앱(`https://tkfqjf0314-stack.gi
 | --- | --- |
 | 앱 이름 | `KT 괴산점 개통장부` |
 | 패키지 | `com.ktgoesan.ledger` |
-| 버전 | 1.0.0 (versionCode 1) |
+| 버전 | 2.1.3-g1 (versionCode 2) — 2026-12-01 칠금점 2.1.3 기능 이식 |
 | 최소 안드로이드 | 7.0 (API 24) |
 | 로드 주소 | `https://tkfqjf0314-stack.github.io/goesan-store-manager/` |
-| User-Agent 식별자 | `... KTGoesanLedgerApp/1.0` |
+| User-Agent 식별자 | `... KTGoesanLedgerApp/2.1.3` |
 
 ## 캡처 차단 (v2 — 관리자 모드에서만 허용)
 

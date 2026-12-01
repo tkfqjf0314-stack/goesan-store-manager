@@ -6,6 +6,18 @@
     <!-- v2.1 — 관리자 새 개통 알림 -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- v2.1.2 — 관리자 모드 지문(생체인증) : 등록한 기기에서만 관리자 모드를 지문으로 연다 -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- v2.1.2 — 안드로이드 7~8(API 24~27)의 지문 API -->
+    <uses-permission
+        android:name="android.permission.USE_FINGERPRINT"
+        android:maxSdkVersion="27" />
+    <!-- v2.1.1 — 절전 중에도 15분 확인 알람을 걸기 위해 -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- v2.1.1 — 삼성 배터리 제한(잠자기) 밖으로 두기 위한 예외 요청 -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
@@ -40,6 +52,24 @@
             android:name=".NotifyJobService"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- v2.1.1 — 15분 알람이 깨우는 리시버(절전 중에도 울림) -->
+        <receiver
+            android:name=".NotifyTickReceiver"
+            android:exported="false" />
+
+        <!-- v2.1.1 — 부팅·앱 업데이트·시간 변경 뒤 알람을 다시 거는 리시버 -->
+        <receiver
+            android:name=".NotifyBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>
