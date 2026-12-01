@@ -1,15 +1,32 @@
 /*************************************************************
  * KT 텔나라네트웍 괴산점 · 개통장부 공용 저장소
- * Google Apps Script 웹앱 (doGet / doPost)  — Code.gs v9.0
+ * Google Apps Script 웹앱 (doGet / doPost)  — Code.gs v10.3 (괴산점 v10.3-g1)
+ *
+ *  · 이 파일 하나를 개통장부 앱(goesan-store-manager)과 가망고객 밴드 앱(goesan-band-manager)이 함께 씁니다.
+ *    두 저장소의 apps-script/Code.gs 는 같은 내용입니다.
+ *
+ *  · v10.3 (앱 v8.57): 댓글·답글 사진을 고화질(긴 변 1440px·화질 0.82·360,000자까지)로 담을 수 있게
+ *     '_밴드사진' 저장을 한 행 여러 칸 분할로 바꾼다. 한 칸 45,000자씩 'data'·'data2' … 'data8'(최대 8칸)에
+ *     나눠 넣고, band_ph 로 읽을 때 그 칸들을 이어 붙여(join) 온전한 data URL 로 돌려준다.
+ *     · 예전 1칸짜리 사진(9칸 헤더)과 100% 하위 호환 — 빈 칸은 그냥 빈 문자열로 더해진다.
+ *     · 응답 형식(action·필드)·band_push·band_ph 사용법·다른 탭 구조는 v10.2 와 똑같다.
+ *
+ *  · v10.2 (앱 v8.52): 밴드앱 댓글의 '메모 쓴 시각·쓴 사람'(memoAt·memoBy)과 삭제 표시(del·delAt·delBy)를
+ *     서버가 버리지 않고 그대로 보관·반환한다.
+ *
+ *  · v10.1 (앱 v92): 속도 개선 — 요청당 시트 읽기를 한 번씩으로 모으고, 달 색인(list_months)을
+ *     CacheService 에 짧게 담아 둔다(저장·삭제 때 버전을 올려 즉시 무효화). action=month_sync 추가.
+ *
+ *  · v10.0 (앱 v8.34): 밴드앱 댓글·답글 사진 공유 — 숨김 탭 '_밴드사진' + band_ph
  *
  *  · 메인 시트(SHEET_NAME = '전체_통합') 한 곳에 모든 직원 기록이 쌓입니다.
  *  · '담당자' 열로 직원을 구분하고, 직원별 보기 탭은 FILTER 로 자동 생성됩니다.
- *  · 앱(kt-store-manager)에서 매장 PIN 을 함께 보내야 읽기/쓰기가 됩니다.
+ *  · 앱에서 매장 PIN 을 함께 보내야 읽기/쓰기가 됩니다.
  *  · 앱을 연 기기는 숨김 탭 '_접속기기' 에, 추방(차단)한 기기·직원은 '_차단' 에 기록됩니다.
  *    차단된 기기/직원은 list·upsert 요청에 {ok:false, blocked:true} 만 받고 데이터는 받지 못합니다.
  *  · v32 부터 기기 승인제: '_접속기기' 의 상태 칸이 approved / pending / blocked 이고
  *    처음 보는 기기는 pending 으로 적혀 사장님이 [승인]하기 전에는 장부를 받지 못합니다
- *    ({ok:false, error:'device_pending'}). 사장님 PIN 을 보낸 기기는 자동 승인 + owner 보호.
+ *    ({ok:false, error:'device_pending'}). 사장님 PIN(240909)을 보낸 기기는 자동 승인 + owner 보호.
  *    owner 기기(이름 방지유)는 block·kick 요청에도 {ok:false, error:'cannot_kick_owner'} 만 돌려줍니다.
  *
  *  설치 : 스프레드시트 → 확장 프로그램 → Apps Script 에 이 파일 전체를 붙여넣고
@@ -59,6 +76,24 @@ var BAND_RV_MAX  = 100;          // 사전예약 예약자 수
 var BAND_TEXT_MAX = 2000;        // 댓글 한 건 길이
 var BAND_BODY_MAX = 12000;       // 글 본문 길이
 
+/* ===== v10.0 (앱 v8.34) 댓글·답글 사진 공유 =====
+   · 사진은 '_밴드공유' 에 넣지 않는다 — 댓글에는 사진 이름표(ref)만 남기고,
+     사진 자체는 숨김 탭 '_밴드사진' 에 사진 1장 = 1행으로 따로 보관한다.
+     (댓글 한 줄에 사진을 넣으면 50,000자 한 칸 제한에 걸리고, 6.5초마다 받는 목록이 무거워진다)
+   · band_push : {t:'ph', id:ref, p:부모 id, c:댓글 id, r:답글 id, n:이름, d:'data:image/jpeg;base64,…'}
+   · band_ph   : ?action=band_ph&ids=ref1,ref2 (한 번에 6장까지) → 그 사진만 돌려준다.
+   · 오래된 사진은 BAND_PH_MAX 장을 넘으면 지운다(시트 용량 보호).
+   · v10.3: 사진 한 장은 한 행에 여러 칸으로 나눠 담는다 — 한 칸 45,000자(data·data2…data8 최대 8칸
+     = 360,000자). 예전처럼 1칸(data)만 쓰던 줄도 그대로 읽힌다. */
+var BAND_PH_SHEET = '_밴드사진';
+var BAND_PH_CELL  = 45000;        // v10.3: 한 칸에 담는 data URL 글자 수 (시트 셀 50,000자 제한 여유)
+var BAND_PH_CHUNKS = 8;           // v10.3: 사진 한 장을 나눠 담는 칸 수 — 'data' + 'data2' … 'data8'
+var BAND_PH_HEAD  = ['id', '부모', '댓글', '답글', '이름', '가로', '세로', '시각',
+                     'data', 'data2', 'data3', 'data4', 'data5', 'data6', 'data7', 'data8'];
+var BAND_PH_MAX   = 400;          // 보관 장수 — 넘으면 오래된 것부터 지운다
+var BAND_PH_LEN   = 360000;       // 사진 한 장 data URL 최대 길이 (45,000자 × 8칸, 앱과 같은 값)
+var BAND_PH_BATCH = 6;            // band_ph 한 번에 돌려주는 장수
+
 /* ===== 컬럼 (순서 고정) ===== */
 var COLS = ['id', '개통일', '고객명', '연락처', '생년월일', '개통유형', '기종', '요금제',
             '변경요금제', '요금제변경일자',
@@ -70,12 +105,31 @@ var COLS = ['id', '개통일', '고객명', '연락처', '생년월일', '개통
        list_months : 시트에 있는 달(YYYY-MM)별 건수 · 체크섬 · 마지막 수정시각
        list_month  : 그 달(·여러 달)의 행만 (수백 건 · 100~300KB)
      을 새로 더한다. 기존 action=list(전체) · band_get · band_push 는 손대지 않는다.
-   · 체크섬은 앱(kt-store-manager v79)이 이 기기 기록으로 똑같이 계산해
+   · 체크섬은 앱이 이 기기 기록으로 똑같이 계산해
      '이 달은 이미 최신'인지 가리는 데 쓴다 — 알고리즘을 바꾸면 앱도 같이 바꿔야 한다.
        FNV-1a 32bit over  sort( ['id|수정일시', …] ).join('\n')   (빈 달 = fnv(''))
    · 행 → 기록 변환은 전체 조회(readAll_)와 같은 규칙(recordFromRow_)을 쓴다. */
 var MONTH_RUN_MAX = 60;   // 달별 행이 흩어져 있을 때 낱개 읽기 상한 (넘으면 통째로 읽는다)
 var MONTH_MAX_REQ = 12;   // 한 번에 달 최대 12개
+
+/* ===== v10.1 (앱 v92) 속도 — 시트 호출 수 줄이기 =====
+   · 왜: 3.9KB짜리 list_months 가 4~6초, ping 이 1.3초 걸렸는데 원인은 '내려받는 양'이 아니라
+         요청 1건마다 시트를 15번쯤 건드리는 것이었다(기기 줄 3번 읽기 + 매번 1줄 쓰기+락).
+   · 실행 1회 안에서 기기 줄·차단 목록·헤더를 **한 번만** 읽는다(아래 캐시는 그 요청 안에서만 산다).
+   · 기기 줄(_접속기기) 쓰기는 최근 접속이 60초 안이면 건너뛴다 → 요청마다 잡던 스크립트 락이 사라진다.
+   · list_months(달 색인)는 CacheService 에 IDX_CACHE_TTL 초 담아 두고,
+     저장(upsert)·삭제(delete) 때 버전 번호를 올려 모든 기기의 캐시를 즉시 무효화한다.
+   · 새 action=month_sync : 달 색인 + 지정 달의 행을 한 응답으로 준다(앱 첫 화면 2왕복 → 1왕복). */
+var TOUCH_SKIP_MS   = 60000;              // 기기 줄 쓰기를 건너뛰는 기준 (최근 접속 60초 이내)
+var IDX_VER_KEY     = 'kts_idx_ver_v101';  // 달 색인 캐시 버전 키
+var IDX_CACHE_PREFIX = 'kts_idx_v101_';    // 달 색인 캐시 키 머리 (버전이 바뀌면 새 키)
+var IDX_CACHE_TTL   = 45;                 // 달 색인 캐시 유지(초)
+
+var HDR_IDX_CACHE  = {};     // 실행 1회 — { 시트이름: headerMap_ 결과 }
+var DEV_ROW_CACHE  = {};     // 실행 1회 — { deviceId: 기기 줄 | null }
+var BLOCK_ROW_CACHE = null;  // 실행 1회 — { device:[…], staff:[…] }
+var DEV_SHEET_CACHE = null;  // 실행 1회 — 헤더까지 맞춘 '_접속기기' 탭
+var STAFF_TAB_CACHE = {};    // 실행 1회 — 이미 있는 담당자 보기 탭
 
 /* 금액(숫자)으로 저장하는 열 */
 var MONEY_COLS = ['중고폰금액', '무선리베이트', '유선리베이트'];
@@ -125,6 +179,10 @@ function doGet(e) {
           // v9.0 — 그 달(month=YYYY-MM 또는 months=2026-11,2026-10)의 행만
           touchDevice_(dev);
           out = listMonthOut_(p);
+        } else if (action === 'month_sync') {
+          // v10.1 — 달 색인 + 그 달의 행을 한 응답으로 (앱 첫 화면 1왕복)
+          touchDevice_(dev);
+          out = monthSyncOut_(p);
         } else if (action === 'ping') {
           touchDevice_(dev);
           var sh = getDataSheet_();
@@ -133,6 +191,9 @@ function doGet(e) {
         } else if (action === 'band_get') {
           // v8.9 밴드앱 실시간 공유 — since 이후 바뀐 항목만 (JSONP callback= 도 jsonOut_ 이 처리)
           out = bandGet_(p);
+        } else if (action === 'band_ph') {
+          // v10.0 댓글·답글 사진 한 장씩 받아가기
+          out = bandPhGet_(p);
         } else {
           throw new Error('지원하지 않는 요청입니다: ' + action);
         }
@@ -202,9 +263,15 @@ function doPost(e) {
         } else if (action === 'list_month') {
           touchDevice_(dev);
           out = listMonthOut_(req);
+        } else if (action === 'month_sync') {
+          touchDevice_(dev);
+          out = monthSyncOut_(req);
         } else if (action === 'band_push') {
           // v8.9 밴드앱 실시간 공유 — 바뀐 칸만 받아 항목·칸 단위로 합친다
           out = bandPush_(req);
+        } else if (action === 'band_ph') {
+          // v10.0 사진 조회(POST 도 허용)
+          out = bandPhGet_(req);
         } else {
           throw new Error('지원하지 않는 요청입니다: ' + action);
         }
@@ -257,12 +324,22 @@ function nowIso_() {
      0.2~0.5초짜리 호출이 요청당 서너 번씩 붙어 응답이 2~3초 느려졌다. */
 var SS_CACHE = null;
 var TZ_CACHE = '';
+var TZ_CACHE_KEY = 'kts_tz_v101';
 
 function tz_() {
   if (TZ_CACHE) return TZ_CACHE;
+  /* v10.1 — 시간대는 거의 안 바뀌므로 스크립트 캐시에 하루 담아 둔다(요청당 API 호출 1회 절약) */
+  var c = idxCache_();
+  if (c) {
+    try { var hit = c.get(TZ_CACHE_KEY); if (hit) { TZ_CACHE = String(hit); return TZ_CACHE; } } catch (err) {}
+  }
   try {
     var tz = getSpreadsheet_().getSpreadsheetTimeZone();
-    if (tz) { TZ_CACHE = tz; return tz; }
+    if (tz) {
+      TZ_CACHE = tz;
+      if (c) { try { c.put(TZ_CACHE_KEY, tz, 21600); } catch (err2) {} }
+      return tz;
+    }
   } catch (err) {}
   TZ_CACHE = Session.getScriptTimeZone() || 'Asia/Seoul';
   return TZ_CACHE;
@@ -357,6 +434,11 @@ function headerMap_(sh) {
 }
 
 function ensureHeader_(sh) {
+  /* v10.1 — 같은 실행 안에서 헤더를 두 번 읽지 않는다 (전에는 migrateSheet_ + headerMap_ 가 각각 읽었다) */
+  var key = '';
+  try { key = String(sh.getName() || ''); } catch (err) { key = ''; }
+  if (!key) key = SHEET_NAME;
+  if (HDR_IDX_CACHE.hasOwnProperty(key)) return HDR_IDX_CACHE[key];
   // 예전 형식(단일 리베이트) 시트면 새 형식으로 옮긴다
   try { migrateSheet_(sh); } catch (err) { /* 옮기기 실패해도 읽기·쓰기는 계속 */ }
   var idx = headerMap_(sh);
@@ -364,6 +446,7 @@ function ensureHeader_(sh) {
     writeHeader_(sh, 1, COLS.length);
     idx = headerMap_(sh);
   }
+  HDR_IDX_CACHE[key] = idx;
   return idx;
 }
 
@@ -524,8 +607,35 @@ function sigOfRows_(rows) {
 }
 
 /**
- * 개통일 · id · 수정일시 세 열만 읽어 줄마다 {row, month, id, mod, empty} 를 만든다.
+ * 열 몇 개를 **붙어 있는 것끼리 한 번에** 읽는다 (v10.1).
+ *   10,000행 시트에서 getValues 횟수가 그대로 응답 시간이 된다 — 3번 부르면 3초.
+ *   cols: 0부터 시작하는 열 번호 배열 · n: 행 수  →  { 열번호: [값, …] }
+ */
+function readColumns_(sh, cols, n) {
+  var uniq = [], i;
+  for (i = 0; i < cols.length; i++) if (uniq.indexOf(cols[i]) < 0) uniq.push(cols[i]);
+  uniq.sort(function (a, b) { return a - b; });
+  var out = {};
+  for (i = 0; i < uniq.length; i++) out[uniq[i]] = [];
+  i = 0;
+  while (i < uniq.length) {
+    var start = uniq[i], end = start, j = i;
+    while (j + 1 < uniq.length && uniq[j + 1] === end + 1) { j++; end = uniq[j]; }
+    var vals = sh.getRange(2, start + 1, n, end - start + 1).getValues();
+    var r, c;
+    for (r = 0; r < n; r++) {
+      for (c = start; c <= end; c++) out[c][r] = vals[r] ? vals[r][c - start] : '';
+    }
+    i = j + 1;
+  }
+  return out;
+}
+
+/**
+ * 개통일 · id · 수정일시 세 열을 읽어 줄마다 {row, month, id, mod, empty} 를 만든다.
  *  · 10,000행에서도 0.2~0.4초 — 20열을 다 읽지 않는다.
+ *  · v10.1 — 세 열을 붙어 있는 것끼리 한 번에 읽는다(id·개통일 = A:B 한 번, 수정일시 = T 한 번).
+ *            전에는 열마다 따로 읽어 3회였는데, 1만 행 getValues 1회가 약 1초라 그것만 3초였다.
  *  · id 가 빈 줄은 readAll_ 과 같이 'row{행번호}' 로 본다(앱이 받는 값과 같아야 체크섬이 맞는다).
  *  · id · 수정일시 · 개통일이 모두 빈 줄은 장부 빈 줄이라 어느 체크섬에도 넣지 않는다.
  */
@@ -535,13 +645,13 @@ function scanRows_(sh, idx) {
   if (last < 2) return out;
   var tz = tz_();
   var n = last - 1;
-  var dates = sh.getRange(2, idx.map['개통일'] + 1, n, 1).getValues();
-  var ids = sh.getRange(2, idx.map['id'] + 1, n, 1).getValues();
-  var mods = sh.getRange(2, idx.map['수정일시'] + 1, n, 1).getValues();
+  var cDate = idx.map['개통일'], cId = idx.map['id'], cMod = idx.map['수정일시'];
+  var col = readColumns_(sh, [cDate, cId, cMod], n);
+  var dates = col[cDate], ids = col[cId], mods = col[cMod];
   for (var r = 0; r < n; r++) {
-    var dateTxt = dateToText_(dates[r][0], tz).trim();
-    var rawId = String(ids[r][0] == null ? '' : ids[r][0]).trim();
-    var mod = dateToText_(mods[r][0], tz).trim();
+    var dateTxt = dateToText_(dates[r], tz).trim();
+    var rawId = String(ids[r] == null ? '' : ids[r]).trim();
+    var mod = dateToText_(mods[r], tz).trim();
     var rowNum = r + 2;
     out.push({
       row: rowNum,
@@ -556,6 +666,28 @@ function scanRows_(sh, idx) {
 
 /** 달별 행 모으기 — list_months 응답 본문 (달 목록·건수·체크섬·마지막 수정시각) */
 function listMonthsOut_() {
+  /* v10.1 — 달 색인은 몇 초 안에 변하지 않는다. CacheService 에 담아 두고
+     저장·삭제가 버전 번호(IDX_VER_KEY)를 올리면 모든 기기의 캐시가 한 번에 버려진다.
+     · 45초 안에 들어오는 다른 기기 폴링은 같은 캐시를 나눠 쓴다 (시트 다시 안 읽는다). */
+  var c = idxCache_();
+  var key = IDX_CACHE_PREFIX + idxVer_();
+  if (c) {
+    try {
+      var hit = c.get(key);
+      if (hit) {
+        var o = JSON.parse(hit);
+        if (o && o.ok === true && o.months) { o.cached = true; return o; }
+      }
+    } catch (err) { /* 캐시가 깨졌으면 새로 만든다 */ }
+  }
+  var out = buildMonthsOut_();
+  if (c) {
+    try { c.put(key, JSON.stringify(out).slice(0, 90000), IDX_CACHE_TTL); } catch (err) {}
+  }
+  return out;
+}
+
+function buildMonthsOut_() {
   var sh = getDataSheet_();
   var idx = ensureHeader_(sh);
   var rows = scanRows_(sh, idx);
@@ -668,13 +800,74 @@ function listMonthOut_(p) {
            serverTime: nowIso_() };
 }
 
-/** id 가 있는 행 번호(1부터). 없으면 0 */
+/** v10.1 — 달 색인 캐시 (CacheService). 없거나 막힌 환경이면 그냥 새로 만든다 */
+function idxCache_() {
+  try { return CacheService.getScriptCache(); } catch (err) { return null; }
+}
+
+/** 지금 달 색인 캐시 버전 (저장·삭제가 올린다) */
+function idxVer_() {
+  var c = idxCache_();
+  if (!c) return '0';
+  try { return String(c.get(IDX_VER_KEY) || '0'); } catch (err) { return '0'; }
+}
+
+/** 달 색인이 바뀌었다 — 버전을 올려 모든 기기의 색인 캐시를 한 번에 버린다 */
+function idxBump_() {
+  var c = idxCache_();
+  if (!c) return;
+  try { c.put(IDX_VER_KEY, String(Date.now()), 21600); } catch (err) {}
+}
+
+/**
+ * v10.1 — 달 색인 + 지정한 달의 행을 **한 응답**으로 (action=month_sync)
+ *   · 앱을 열 때 list_month(3초) → list_months(5초) 순차 2왕복이라 7~8초가 걸렸다.
+ *     이제 한 번에 받아(달 색인은 위 캐시) 2~4초에 끝난다.
+ *   · 응답은 list_month 와 같은 모양에 index{months, meta} 만 더했다 (앱 하위 호환).
+ *   · 방금 읽은 달의 건수·체크섬은 **이 응답의 행 기준**으로 덮어써 색인 캐시가 낡아도 두 값이 엇갈리지 않는다.
+ */
+function monthSyncOut_(p) {
+  var want = parseMonths_(p.months || p.month);
+  if (!want.length) throw new Error('기간(month=YYYY-MM · months=YYYY-MM,YYYY-MM)을 지정해 주세요.');
+  var body = listMonthOut_(p);
+  var index = listMonthsOut_();
+  var byM = {}, i;
+  for (i = 0; i < index.months.length; i++) byM[index.months[i].month] = index.months[i];
+  for (i = 0; i < want.length; i++) {
+    var mm = want[i];
+    var ent = byM[mm];
+    if (!ent) { ent = { month: mm, count: 0, checksum: '', max: '' }; index.months.push(ent); byM[mm] = ent; }
+    ent.count = Number(body.counts[mm] || 0);
+    ent.checksum = String(body.checksums[mm] || sigOfRows_([]));
+  }
+  index.months.sort(function (a, b) { return a.month < b.month ? -1 : (a.month > b.month ? 1 : 0); });
+  body.action = 'month_sync';
+  body.index = { months: index.months, meta: index.meta };
+  return body;
+}
+
+/** id 가 있는 행 번호(1부터). 없으면 0
+    v10.1 — 10,000셀을 읽어 훑는 대신 시트 검색(TextFinder)을 쓴다 (약 1초 → 0.1초대).
+    찾은 칸의 값을 한 번 더 확인하고, 실패하거나 예외가 나면 예전 방식으로 돌아간다. */
 function findRow_(sh, idx, id) {
   var last = sh.getLastRow();
   if (last < 2) return 0;
   var col = idx.map['id'] + 1;
-  var values = sh.getRange(2, col, last - 1, 1).getValues();
   var key = String(id || '').trim();
+  if (!key) return 0;
+  try {
+    var finder = sh.getRange(2, col, last - 1, 1)
+      .createTextFinder(key)
+      .matchEntireCell(true)
+      .matchCase(true)
+      .useRegularExpression(false);
+    var hit = finder.findNext();
+    if (hit) {
+      var got = String(hit.getValue() == null ? '' : hit.getValue()).trim();
+      if (got === key) return hit.getRow();
+    }
+  } catch (err) { /* TextFinder 를 못 쓰는 환경이면 아래로 */ }
+  var values = sh.getRange(2, col, last - 1, 1).getValues();
   for (var i = 0; i < values.length; i++) {
     if (String(values[i][0] || '').trim() === key) return i + 2;
   }
@@ -690,8 +883,19 @@ function writeRow_(sh, idx, rowIdx, rec) {
     var v = rec[name] == null ? '' : rec[name];
     values[idx.map[name]] = (MONEY_COLS.indexOf(name) >= 0) ? num_(v) : String(v);
   }
-  for (var t = 0; t < TEXT_COLS.length; t++) {
-    sh.getRange(rowIdx, idx.map[TEXT_COLS[t]] + 1).setNumberFormat('@');
+  /* v10.1 — 텍스트로 고정할 7칸을 **한 번에** 서식 지정(전에는 setNumberFormat 7회).
+     RangeList 를 못 쓰는 환경이면 예전처럼 칸마다 지정한다. */
+  var done = false;
+  try {
+    var a1 = [];
+    for (var t = 0; t < TEXT_COLS.length; t++) a1.push(colLetter_(idx.map[TEXT_COLS[t]] + 1) + rowIdx);
+    sh.getRangeList(a1).setNumberFormat('@');
+    done = true;
+  } catch (err) { done = false; }
+  if (!done) {
+    for (var t2 = 0; t2 < TEXT_COLS.length; t2++) {
+      sh.getRange(rowIdx, idx.map[TEXT_COLS[t2]] + 1).setNumberFormat('@');
+    }
   }
   sh.getRange(rowIdx, 1, 1, idx.width).setValues([values]);
 }
@@ -782,10 +986,12 @@ function ensureDeviceHead_(sh) {
   return true;
 }
 
-/** 기기 탭 (헤더를 8칸으로 보장) */
+/** 기기 탭 (헤더를 8칸으로 보장) — v10.1: 실행 1회에 한 번만 읽고 확인한다 */
 function deviceSheet_() {
+  if (DEV_SHEET_CACHE) return DEV_SHEET_CACHE;
   var sh = getDeviceSheet_();
   try { ensureDeviceHead_(sh); } catch (err) { /* 헤더 정리 실패해도 읽기는 계속 */ }
+  DEV_SHEET_CACHE = sh;
   return sh;
 }
 
@@ -808,19 +1014,21 @@ function isOwnerDevice_(row) {
   return OWNER_NAMES.indexOf(String(row.name || '').trim()) >= 0;
 }
 
-/** 기기 한 대의 지금 상태 (없으면 null) */
+/** 기기 한 대의 지금 상태 (없으면 null) — v10.1: 실행 1회에 한 번만 읽는다
+    (전에는 checkBlocked_ · checkApproval_ · touchDevice_ 가 같은 표를 3번 읽었다) */
 function deviceRowOf_(deviceId) {
   var id = String(deviceId || '').trim();
   if (!id) return null;
+  if (DEV_ROW_CACHE.hasOwnProperty(id)) return DEV_ROW_CACHE[id];
   var sh = null;
   try { sh = deviceSheet_(); } catch (err) { return null; }
   var last = sh.getLastRow();
-  if (last < 2) return null;
+  if (last < 2) { DEV_ROW_CACHE[id] = null; return null; }
   var tz = tz_();
   var v = sh.getRange(2, 1, last - 1, DEVICE_HEAD.length).getValues();
   for (var i = 0; i < v.length; i++) {
     if (String(v[i][0] == null ? '' : v[i][0]).trim() === id) {
-      return {
+      var row = {
         row: i + 2,
         deviceId: id,
         label: String(v[i][1] || '').trim(),
@@ -831,8 +1039,11 @@ function deviceRowOf_(deviceId) {
         status: normStatus_(v[i][6]),
         owner: isOwnerMark_(v[i][7]) ? OWNER_MARK : ''
       };
+      DEV_ROW_CACHE[id] = row;
+      return row;
     }
   }
+  DEV_ROW_CACHE[id] = null;
   return null;
 }
 
@@ -842,6 +1053,7 @@ function writeDeviceRow_(sh, rowIdx, d) {
     d.deviceId, d.label || '', d.name || '', d.lastSeen || '', d.firstSeen || d.lastSeen || '', d.ua || '',
     d.status || ST_APPROVED, d.owner || ''
   ]]);
+  DEV_ROW_CACHE = {};   // v10.1 — 기기 줄을 직접 썼으면 이번 실행의 캐시는 버린다
 }
 
 /** 처음 보는 기기를 적는다 (있으면 그대로 둔다) */
@@ -952,28 +1164,45 @@ function rejectDevice_(req, dev) {
   return out;
 }
 
-/** 기기 한 대의 최근 접속만 갱신한다 (없으면 '대기'로 적는다 · 실패해도 본 요청은 계속) */
+/** 한 시간 문자열과 지금이 TOUCH_SKIP_MS 안인가 (최근 접속 쓰기를 건너뛸지) */
+function touchFresh_(lastSeen, nowText) {
+  var a = Date.parse(String(lastSeen || ''));
+  var b = Date.parse(String(nowText || ''));
+  if (!isFinite(a) || !isFinite(b)) return false;
+  var d = Math.abs(b - a);
+  return d >= 0 && d < TOUCH_SKIP_MS;
+}
+
+/** 기기 한 대의 최근 접속만 갱신한다 (없으면 '대기'로 적는다 · 실패해도 본 요청은 계속)
+    v10.1 — 최근 접속이 60초 안이면 **아무것도 쓰지 않는다**.
+    매 요청마다 한 줄을 쓰며 스크립트 락을 잡던 것이 저장·조회를 서로 기다리게 만들었다. */
 function touchDevice_(dev) {
   if (!dev || !dev.deviceId) return;
+  var row = deviceRowOf_(dev.deviceId);
+  var now = nowIso_();
+  if (row && touchFresh_(row.lastSeen, now)) return;
   var lock = LockService.getScriptLock();
   var got = false;
   try { got = lock.tryLock(15000); } catch (err) { got = false; }
   if (!got) return;
   try {
-    var row = deviceRowOf_(dev.deviceId);
     var sh = deviceSheet_();
-    var now = nowIso_();
     if (row) {
       // 기기명·담당자명·최근접속만 — 상태·owner 는 건드리지 않는다
       sh.getRange(row.row, 1, 1, DEVICE_BASE_COLS).setNumberFormat('@').setValues([[
         row.deviceId, dev.label || row.label, dev.name || row.name, now, row.firstSeen || now, dev.ua || row.ua
       ]]);
+      row.lastSeen = now;
+      row.label = dev.label || row.label;
+      row.name = dev.name || row.name;
+      DEV_ROW_CACHE[row.deviceId] = row;
     } else {
       var r = Math.max(sh.getLastRow() + 1, 2);
       writeDeviceRow_(sh, r, {
         deviceId: dev.deviceId, label: dev.label, name: dev.name, ua: dev.ua,
         lastSeen: now, firstSeen: now, status: ST_PENDING, owner: ''
       });
+      DEV_ROW_CACHE[dev.deviceId] = null;   // 다음 호출에서 새로 읽는다 (상태는 그대로 대기)
     }
   } catch (err) {
     /* 기기 기록 실패는 본 요청에 영향 없음 */
@@ -1039,35 +1268,28 @@ function normBlockType_(t) {
   return 'device';
 }
 
-/** 차단 목록 { device:[…], staff:[…] } — 차단 탭이 없으면 빈 목록 */
+/** 차단 목록 { device:[…], staff:[…] } — 차단 탭이 없으면 빈 목록
+    v10.1 — 실행 1회에 한 번만 읽는다(차단 검사·차단 변경 응답이 같은 값을 쓴다) */
 function readBlocks_() {
+  if (BLOCK_ROW_CACHE) return BLOCK_ROW_CACHE;
   var res = { device: [], staff: [] };
   var sh = null;
-  try { sh = getSpreadsheet_().getSheetByName(BLOCK_SHEET); } catch (err) { return res; }
-  if (!sh) return res;
+  try { sh = getSpreadsheet_().getSheetByName(BLOCK_SHEET); } catch (err) { BLOCK_ROW_CACHE = res; return res; }
+  if (!sh) { BLOCK_ROW_CACHE = res; return res; }
   var rows = readBlockRows_(sh);
   for (var i = 0; i < rows.length; i++) {
     if (normBlockType_(rows[i].kind) === 'staff') res.staff.push(rows[i]);
     else res.device.push(rows[i]);
   }
+  BLOCK_ROW_CACHE = res;
   return res;
 }
 
-/** 이 기기에서 접속한 마지막 담당자명 (직원 이름 차단에 함께 쓴다) */
+/** 이 기기에서 접속한 마지막 담당자명 (직원 이름 차단에 함께 쓴다) — v10.1: 기기 줄 캐시를 쓴다 */
 function deviceName_(deviceId) {
   if (!deviceId) return '';
-  var sh = null;
-  try { sh = getSpreadsheet_().getSheetByName(DEVICE_SHEET); } catch (err) { return ''; }
-  if (!sh) return '';
-  var last = sh.getLastRow();
-  if (last < 2) return '';
-  var v = sh.getRange(2, 1, last - 1, 3).getValues();
-  for (var i = 0; i < v.length; i++) {
-    if (String(v[i][0] == null ? '' : v[i][0]).trim() === deviceId) {
-      return String(v[i][2] || '').trim();
-    }
-  }
-  return '';
+  var row = deviceRowOf_(deviceId);
+  return row ? String(row.name || '') : '';
 }
 
 /** 이 요청이 차단된 기기/직원인가? → {type, value, label} 또는 null */
@@ -1148,6 +1370,7 @@ function blockTarget_(req, dev) {
     }
     sh.appendRow([type === 'staff' ? '직원' : '기기', value, label,
                   nowIso_(), String((dev && dev.name) || req.by || '')]);
+    BLOCK_ROW_CACHE = null;   // v10.1 — 차단 목록 캐시 무효화
     if (type !== 'staff') setDeviceRow_(value, ST_BLOCKED);
     return { ok: true, action: 'block', type: type, value: value, label: label,
              blocks: readBlocks_(), devices: readDevices_(), serverTime: nowIso_() };
@@ -1169,6 +1392,7 @@ function removeBlock_(type, value) {
       removed++;
     }
   }
+  BLOCK_ROW_CACHE = null;   // v10.1 — 차단 목록이 바뀌었으니 이번 실행의 캐시를 버린다
   return removed;
 }
 
@@ -1217,6 +1441,7 @@ function upsert_(rec) {
     var mode = rowIdx > 0 ? 'updated' : 'appended';
     if (rowIdx <= 0) rowIdx = Math.max(sh.getLastRow() + 1, 2);
     writeRow_(sh, idx, rowIdx, clean);
+    idxBump_();   // v10.1 — 달 색인 캐시(다른 기기 폴링)를 즉시 무효화한다
 
     if (CREATE_STAFF_TABS && clean.담당자) {
       try { ensureStaffTab_(clean.담당자); } catch (err) { /* 탭 생성 실패는 저장에 영향 없음 */ }
@@ -1238,6 +1463,7 @@ function remove_(id) {
     var idx = ensureHeader_(sh);
     var row = findRow_(sh, idx, key);
     if (row > 0) sh.deleteRow(row);
+    idxBump_();   // v10.1 — 달 색인 캐시(다른 기기 폴링)를 즉시 무효화한다
     return { ok: true, action: 'delete', id: key, removed: row > 0, serverTime: nowIso_() };
   } finally {
     lock.releaseLock();
@@ -1260,9 +1486,11 @@ function staffTabName_(name) {
 function ensureStaffTab_(name) {
   var tabName = staffTabName_(name);
   if (!tabName) return null;
+  /* v10.1 — 같은 실행 안에서 이미 확인한 탭은 다시 묻지 않는다 */
+  if (STAFF_TAB_CACHE.hasOwnProperty(tabName)) return STAFF_TAB_CACHE[tabName];
   var ss = getSpreadsheet_();
   var exist = ss.getSheetByName(tabName);
-  if (exist) return exist;
+  if (exist) { STAFF_TAB_CACHE[tabName] = exist; return exist; }
   if (ss.getSheets().length >= 180) return null;
 
   var data = getDataSheet_();
@@ -1281,6 +1509,7 @@ function ensureStaffTab_(name) {
     '자동 보기 탭입니다. 직접 고치지 말고 "' + SHEET_NAME + '" 탭에서 등록·수정하세요. ' +
     '앱에서 담당자를 "' + name + '"(으)로 저장한 기록이 자동으로 모입니다.'
   );
+  STAFF_TAB_CACHE[tabName] = sh;
   return sh;
 }
 
@@ -1336,7 +1565,9 @@ function bandSheet_() {
   return sh;
 }
 
-/** 조회 : {URL}?pin=(매장 PIN)&action=band_get&since=1690000000000 */
+/** 조회 : {URL}?pin=(매장 PIN)&action=band_get&since=1690000000000
+ *  v10.2 — 저장된 항목(data)을 그대로 돌려주므로 댓글의 memoAt·memoBy·del(·답글 del)도 함께 나간다.
+ *          since 이후 바뀐 항목만(항목 시각 D열 기준) — 구조·ph:1 은 v10.0 과 같다. */
 function bandGet_(p) {
   var sh = bandSheet_();
   var since = Math.max(0, parseInt((p && p.since) || 0, 10) || 0);
@@ -1363,7 +1594,109 @@ function bandGet_(p) {
       items.push(d);
     }
   }
-  return { ok: true, action: 'band_get', now: now, since: since, count: items.length, items: items };
+  return { ok: true, action: 'band_get', now: now, since: since, count: items.length, items: items, ph: 1 };
+}
+
+/* ---------- v10.0 댓글·답글 사진 (숨김 탭 '_밴드사진') ---------- */
+
+/** '_밴드사진' (없으면 만들고 숨긴다) */
+function bandPhotoSheet_() {
+  var sh = sheetByName_(BAND_PH_SHEET, BAND_PH_HEAD);
+  /* v10.3: 사진을 여러 칸에 나눠 담으므로 머리줄을 data~data8 까지 늘려 둔다(예전 9칸 탭은 이때 16칸이 된다).
+     칸 자체는 비어 있어도 되고, band_ph 는 줄을 읽어 칸들을 이어 붙이므로 예전 사진도 그대로 나온다. */
+  try {
+    if (sh.getLastColumn() < BAND_PH_HEAD.length) {
+      sh.getRange(1, 1, 1, BAND_PH_HEAD.length).setValues([BAND_PH_HEAD.slice()])
+        .setFontWeight('bold').setBackground('#0B57D0').setFontColor('#FFFFFF');
+    }
+  } catch (err) {}
+  try { sh.getRange('H:H').setNumberFormat('0'); } catch (err) {}
+  try { sh.setColumnWidth(1, 220); sh.setColumnWidth(9, 420); } catch (err) {}
+  return sh;
+}
+
+/** 사진 id 로 그 줄을 찾는다 — id → 행 번호 */
+function bandPhotoRows_(sh) {
+  var map = {};
+  var last = sh.getLastRow();
+  if (last < 2) return map;
+  var ids = sh.getRange(2, 1, last - 1, 2).getValues();
+  for (var i = 0; i < ids.length; i++) {
+    var id = String(ids[i][0] || '').trim();
+    if (id) map[id] = i + 2;
+  }
+  return map;
+}
+
+/** v10.3: 사진 data URL 을 45,000자씩 나눠 칸 배열로 — 남는 칸은 '' 로 넣어 예전의 긴 값을 지운다 */
+function bandPhSplit_(d) {
+  var s = String(d || '');
+  var out = [];
+  for (var i = 0; i < BAND_PH_CHUNKS; i++) out.push(s.substr(i * BAND_PH_CELL, BAND_PH_CELL));
+  return out;
+}
+
+/** v10.3: 한 줄의 data 칸들(data·data2…data8)을 이어 붙여 원래 data URL 로 — 예전 1칸짜리 줄도 그대로 읽힌다 */
+function bandPhJoin_(row) {
+  var s = '';
+  for (var i = 0; i < BAND_PH_CHUNKS; i++) s += String(row[8 + i] || '');
+  return s;
+}
+
+/** 사진 저장 — items 중 t:'ph' 만 받는다 */
+function bandPhotoPush_(list, now) {
+  if (!list.length) return 0;
+  var sh = bandPhotoSheet_();
+  var rows = bandPhotoRows_(sh);
+  var n = 0;
+  for (var i = 0; i < list.length; i++) {
+    var it = list[i] || {};
+    var id = String(it.id || '').trim().slice(0, 80);
+    var d = String(it.d || '');
+    if (!id) continue;
+    if (!/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(d)) continue;   // 사진 형식만
+    if (d.length > BAND_PH_LEN) d = d.slice(0, BAND_PH_LEN);
+    var row = rows[id] || 0;
+    var out = [id, String(it.p || '').slice(0, 80), String(it.c || '').slice(0, 80), String(it.r || '').slice(0, 80),
+               String(it.n || '').slice(0, 40), +it.w || 0, +it.h || 0, now].concat(bandPhSplit_(d));
+    if (!row) {
+      row = Math.max(sh.getLastRow() + 1, 2);
+      rows[id] = row;
+    }
+    sh.getRange(row, 1, 1, BAND_PH_HEAD.length).setValues([out]);
+    n++;
+  }
+  /* 보관 장수를 넘으면 오래된 줄(위쪽)부터 지운다 */
+  var over = sh.getLastRow() - 1 - BAND_PH_MAX;
+  if (over > 0) {
+    try { sh.deleteRows(2, over); } catch (err) {}
+  }
+  return n;
+}
+
+/** 사진 조회 : {URL}?pin=(매장 PIN)&action=band_ph&ids=ref1,ref2 */
+function bandPhGet_(p) {
+  var raw = p && p.ids;
+  var ids = [];
+  if (Object.prototype.toString.call(raw) === '[object Array]') ids = raw;
+  else String(raw || '').split(',').forEach(function (v) { if (v) ids.push(v); });
+  ids = ids.map(function (v) { return String(v).trim().slice(0, 80); }).filter(Boolean);
+  if (ids.length > BAND_PH_BATCH) ids = ids.slice(0, BAND_PH_BATCH);
+  var items = [];
+  if (ids.length) {
+    var sh = bandPhotoSheet_();
+    var rows = bandPhotoRows_(sh);
+    for (var i = 0; i < ids.length; i++) {
+      var row = rows[ids[i]];
+      if (!row) continue;
+      var v = sh.getRange(row, 1, 1, BAND_PH_HEAD.length).getValues()[0];
+      var d = bandPhJoin_(v);
+      if (!d) continue;
+      items.push({ id: String(v[0] || ''), p: String(v[1] || ''), c: String(v[2] || ''), r: String(v[3] || ''),
+                   n: String(v[4] || ''), w: +v[5] || 0, h: +v[6] || 0, u: +v[7] || 0, d: d });
+    }
+  }
+  return { ok: true, action: 'band_ph', count: items.length, items: items };
 }
 
 /** 저장 : POST {pin, action:'band_push', staff, items:[{t,id,f,cm,rv,u}]} */
@@ -1388,9 +1721,12 @@ function bandPush_(req) {
       }
     }
     var n = 0;
+    var photos = [];
     for (var j = 0; j < items.length; j++) {
       var it = items[j] || {};
       var tt = String(it.t || '');
+      /* v10.0: 사진은 '_밴드사진' 으로 따로 — 여기서는 모아 두었다가 따로 저장한다 */
+      if (tt === 'ph' || tt === 'photo') { photos.push(it); continue; }
       var t = (tt === 'cust' || tt === 'c') ? 'cust' : 'post';   // 앱은 c/p 로 보낸다
       var id = String(it.id || '').trim();
       if (!id) continue;
@@ -1416,7 +1752,8 @@ function bandPush_(req) {
       n++;
     }
     SpreadsheetApp.flush();
-    return { ok: true, action: 'band_push', count: n, now: now };
+    if (photos.length) n += bandPhotoPush_(photos, now);
+    return { ok: true, action: 'band_push', count: n, now: now, ph: 1 };
   } finally {
     try { lock.releaseLock(); } catch (err2) {}
   }
@@ -1446,7 +1783,22 @@ function bandVal_(k, v) {
   return String(s).slice(0, 500);
 }
 
-/** 댓글 한 건 다듬기 (사진은 주소(http)만 — 폰에만 있는 큰 이미지는 보내지 않는다) */
+/** 댓글·답글 사진 한 줄 — 사진 자체는 '_밴드사진' 에 있고, 여기는 이름표(ref)만 남긴다 */
+function bandPhotoRefs_(list) {
+  var out = [];
+  if (!list || !list.length) return out;
+  for (var i = 0; i < list.length && i < 6; i++) {
+    var ph = list[i] || {};
+    var src = String(ph.src || '');
+    var name = String(ph.name || '').slice(0, 40);
+    if (/^https?:\/\//.test(src) && src.length < 600) { out.push({ src: src, name: name }); continue; }
+    var ref = String(ph.ref || '').slice(0, 80);
+    if (ref) out.push({ ref: ref, name: name, w: +ph.w || 0, h: +ph.h || 0 });
+  }
+  return out;
+}
+
+/** 댓글 한 건 다듬기 (사진은 이름표만, 원본은 '_밴드사진') */
 function bandCmt_(c, now) {
   if (!c || !c.id) return null;
   var o = {};
@@ -1460,26 +1812,37 @@ function bandCmt_(c, now) {
   o.resDate = String(c.resDate || '').slice(0, 10);
   o.resTime = String(c.resTime || '').slice(0, 5);
   o.memo = String(c.memo || '').slice(0, 200);
+  /* v10.2 — 메모 쓴 시각·쓴 사람 (예전에는 여기서 걸러져 다른 폰에 안 넘어갔다) */
+  o.memoAt = String(c.memoAt || '').slice(0, 20);
+  o.memoBy = String(c.memoBy || '').slice(0, 20);
+  /* v10.2 — 삭제 표시(지운 댓글)도 함께 보관한다 */
+  if (c.del === true) {
+    o.del = true;
+    o.delAt = String(c.delAt || '').slice(0, 20);
+    o.delBy = String(c.delBy || '').slice(0, 20);
+  }
   o.sys = !!c.sys;
   var cu = +c.u || 0;
   o.u = (cu && Math.abs(now - cu) < 86400000) ? cu : now;   // 기기 시계가 크게 틀어지면 서버 시각
   if (c.photos && c.photos.length) {
-    o.photos = [];
-    for (var i = 0; i < c.photos.length && i < 6; i++) {
-      var ph = c.photos[i] || {};
-      var src = String(ph.src || '');
-      if (/^https?:\/\//.test(src) && src.length < 600) o.photos.push({ src: src, name: String(ph.name || '').slice(0, 40) });
-    }
+    o.photos = bandPhotoRefs_(c.photos);
   }
   if (c.replies && c.replies.length) {
     o.replies = [];
     for (var j = 0; j < c.replies.length && j < 20; j++) {
       var r = c.replies[j] || {};
-      o.replies.push({
+      var ro = {
         id: String(r.id || '').slice(0, 60), author: String(r.author || '').slice(0, 20),
         at: String(r.at || '').slice(0, 20), text: String(r.text || '').slice(0, 1000),
-        st: String(r.st || '').slice(0, 10), photos: []
-      });
+        st: String(r.st || '').slice(0, 10), photos: bandPhotoRefs_(r.photos)
+      };
+      /* v10.2 — 답글 삭제 표시도 함께 (예전에는 답글 del 이 버려져 다른 폰에서 되살아났다) */
+      if (r.del === true) {
+        ro.del = true;
+        ro.delAt = String(r.delAt || '').slice(0, 20);
+        ro.delBy = String(r.delBy || '').slice(0, 20);
+      }
+      o.replies.push(ro);
     }
   }
   return o;
@@ -1518,6 +1881,34 @@ function bandMerge_(old, it, t, id, now, staff) {
     if (!c) continue;
     prev = byId[c.id];
     if (prev && (+prev.u || 0) > (+c.u || 0)) continue;   // 이미 더 새 댓글이 있다
+    /* v10.0: 구버전 앱이 사진 없이 같은 댓글을 다시 올려도 사진 이름표는 지우지 않는다 */
+    if (prev) {
+      /* v10.2 — 한 번 지운 댓글은 뒤늦게 온 옛 댓글(구버전 앱·재전송)로 되살아나지 않게 삭제 표시를 지킨다 */
+      if (prev.del === true && c.del !== true) {
+        c.del = true;
+        if (!c.delAt) c.delAt = prev.delAt || '';
+        if (!c.delBy) c.delBy = prev.delBy || '';
+      }
+      /* v10.2 — 메모가 비어 온 재전송이 이미 저장된 메모 일시·작성자를 지우지 않게 */
+      if (!c.memoAt && c.memo && prev.memoAt) c.memoAt = prev.memoAt;
+      if (!c.memoBy && c.memo && prev.memoBy) c.memoBy = prev.memoBy;
+      if ((!c.photos || !c.photos.length) && prev.photos && prev.photos.length) c.photos = prev.photos;
+      if (prev.replies && prev.replies.length && c.replies && c.replies.length) {
+        var pm = {};
+        for (var pi = 0; pi < prev.replies.length; pi++) { if (prev.replies[pi] && prev.replies[pi].id) pm[prev.replies[pi].id] = prev.replies[pi]; }
+        for (var ri = 0; ri < c.replies.length; ri++) {
+          var rq = pm[c.replies[ri].id];
+          if (!rq) continue;
+          if ((!c.replies[ri].photos || !c.replies[ri].photos.length) && rq.photos && rq.photos.length) c.replies[ri].photos = rq.photos;
+          /* v10.2 — 지운 답글도 되살아나지 않게 */
+          if (rq.del === true && c.replies[ri].del !== true) {
+            c.replies[ri].del = true;
+            if (!c.replies[ri].delAt) c.replies[ri].delAt = rq.delAt || '';
+            if (!c.replies[ri].delBy) c.replies[ri].delBy = rq.delBy || '';
+          }
+        }
+      }
+    }
     byId[c.id] = c;
   }
   for (var kk in byId) { if (byId.hasOwnProperty(kk)) list.push(byId[kk]); }
