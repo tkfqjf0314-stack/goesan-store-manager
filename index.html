@@ -4087,7 +4087,7 @@
       <div class="inc-warn" id="incRuleBox">
         <b>4지표</b> — ① 110K 이상 유치 <b>95%</b> ② 제휴카드 <b>4건</b> ③ 단말보험 <b>60%</b> ④ 캐치콜플러스 <b>90%</b><br>
         · <b>4개 다 넘기면 100%</b> — 못 넘긴 지표 <b>1개마다 10%씩 차감</b>(최대 40%)한 금액을 지급<br>
-        · <b>무선</b> = 무선 개통 10건 10% · 20건 15% · 30건 20% · 40건 25% · 50건 30%를 무선 리베이트에 적용<br>
+        · <b>무선</b> = 무선 개통 10건 10% · 20건 15% · 30건 20% · 40건 25% · 50건 30%를 무선 <b>순마진</b>에 적용<br>
         · <b>유선</b> = 유선 포인트 <b>5P당 5만원</b> · 단 <b>약정갱신·유선 순신규 개통건의 지출(추지·페이백)이 유선 리베이트를 넘으면 미지급</b><br>
         · 지표 모수 = 무선 개통에서 <b>2ND · 중고 · 태블릿/패드 · 시니어(만 65세 이상 또는 '시니어') · 키즈/주니어 · 모자</b>를 뺀 건
       </div>
@@ -4102,7 +4102,7 @@
               <th>캐치콜<small>90%↑</small></th>
               <th>카드<small>4건↑</small></th>
               <th>무선<small>건 · 지급률</small></th>
-              <th>무선 지급<small>리베이트×%</small></th>
+              <th>무선 지급<small>순마진×%</small></th>
               <th>유선<small>포인트</small></th>
               <th>유선 지급<small>5P당 5만</small></th>
               <th>차감<small>미달 지표×10%</small></th>
@@ -16519,6 +16519,9 @@
       if (nm.wirelessAll) o.rebW += nm.wirelessAll;
       /* 무선 순마진 = 무선 리베이트 + 중고폰 — 추지·페이백 (무선 건) */
       if (slots.w) o.netW += (Number(nm.wirelessAll) || 0) + (Number(nm.used) || 0) - spend;
+      /* 무선+유선이 한 건인 경우 건 전체 순마진이 마이너스면 리베이트 초과로 본다 */
+      if (slots.w && slots.l
+        && (Number(nm.wirelessAll) || 0) + (Number(nm.wired) || 0) + (Number(nm.used) || 0) - spend < 0) o.lOver = true;
       /* 단 약정갱신·순신규 개통건 리베이트 초과시 미지급 — 유선 단독 건의 순마진이 마이너스인지 */
       if (slots.l && !slots.w) {
         o.lReb += Number(nm.wired) || 0;
