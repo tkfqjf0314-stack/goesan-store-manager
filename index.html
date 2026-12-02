@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0284c7">
 <meta name="color-scheme" content="light">
-<meta name="app-version" content="v107-g1">
+<meta name="app-version" content="v108-g1">
 <meta name="description" content="KT 텔나라네트웍 괴산점 개통 관리 장부 — 일일 개통 등록, 리베이트 집계, 엑셀 내보내기">
 <title>KT 텔나라네트웍 괴산점 · 개통 관리 장부</title>
 
@@ -3158,15 +3158,15 @@
       <p class="sb-hint" id="sbHint" hidden>← 표를 좌우로 넘기면 중고MNP·신규단가 · 리베이트 · 추지 · 중고폰 · 페이백 · 순마진 · 포인트까지 보입니다</p>
     </div>
 
-    <!-- v104 — 관리자 전용: 이번 달 직원별 인센티브 (5지표 · 무선 % · 유선 10P당 20만원) -->
+    <!-- v108-g1 — 관리자 전용: 이번 달 직원별 인센티브 (4지표 · 무선 10~50건 10~30% · 유선 5P당 5만원) -->
     <div class="sum-inc admin-only" id="incBoard" hidden>
       <div class="sb-head">
         <span class="sb-title">🎯 인센티브 <span class="tag" id="incMonthLabel">—</span></span>
-        <span class="sb-note">5지표 · 무선 30~90건 10~30% · 유선 10P당 20만원</span>
-        <button type="button" class="btn btn-ghost sm inc-open" id="incOpenBtn">자세히 · 리뷰/단골 입력</button>
+        <span class="sb-note">4지표 · 무선 10~50건 10~30% · 유선 5P당 5만원</span>
+        <button type="button" class="btn btn-ghost sm inc-open" id="incOpenBtn">자세히</button>
       </div>
       <div class="inc-list" id="incList"></div>
-      <p class="inc-foot" id="incFoot">리뷰 70% · 단골 10건은 장부에 없어 <b>자세히</b>에서 직원별로 적습니다. 적기 전에는 <b>미지급(미입력)</b>으로 보입니다.</p>
+      <p class="inc-foot" id="incFoot">110K 95% · 제휴카드 4건 · 보험 60% · 캐치콜 90% — 4개를 다 넘기면 100%, 못 넘긴 지표 <b>1개마다 10%씩 차감</b>합니다.</p>
     </div>
 
     <div class="chips sum-chips" id="kpiBreakdown"></div>
@@ -4076,7 +4076,7 @@
       <div id="polPoints"></div>
     </div>
 
-    <!-- ---------- 인센티브 (관리자 전용 · 2026-12-01 사장님 최종안) ---------- -->
+    <!-- ---------- 인센티브 (관리자 전용 · 2026-12-02 괴산점 실제 기준) ---------- -->
     <div class="pv-panel" data-pv-panel="inc" id="pvPanelInc" hidden>
       <div class="pv-month">
         <label>정산 월</label>
@@ -4085,11 +4085,11 @@
       </div>
       <div class="inc-cards" id="incCards"></div>
       <div class="inc-warn" id="incRuleBox">
-        <b>5지표</b> — ① 110K 이상 유치 <b>95%</b> ② 필수팩L 유치 <b>55%</b> ③ 단말보험 <b>60%</b> ④ 캐치콜플러스 <b>100%</b> ⑤ 제휴카드 <b>5건</b><br>
-        · <b>4개만 달성해도 남은 1개는 유예</b>(차감 없이 지급) · 리뷰 70% 미만 또는 단골 10건 미만이면 <b>미지급</b><br>
-        · <b>무선</b> = 무선 개통(중고 포함) 30건 10% · 40건 15% · 50건 20% · 60건 25% · 90건 30%를 무선 리베이트에 적용<br>
-        · <b>유선</b> = 유선 포인트 <b>10P당 20만원</b> (유선 리베이트의 70%까지) · 사전예약 기간은 별도 공지 예정<br>
-        · 지표 모수 = 무선 개통에서 <b>2ND · 중고신규·중고MNP · 태블릿 · 키즈 요금제 · 만 75세 이상</b>을 뺀 건 (KT 지표정의서 9쪽 기준)
+        <b>4지표</b> — ① 110K 이상 유치 <b>95%</b> ② 제휴카드 <b>4건</b> ③ 단말보험 <b>60%</b> ④ 캐치콜플러스 <b>90%</b><br>
+        · <b>4개 다 넘기면 100%</b> — 못 넘긴 지표 <b>1개마다 10%씩 차감</b>(최대 40%)한 금액을 지급<br>
+        · <b>무선</b> = 무선 개통 10건 10% · 20건 15% · 30건 20% · 40건 25% · 50건 30%를 무선 리베이트에 적용<br>
+        · <b>유선</b> = 유선 포인트 <b>5P당 5만원</b> · 단 <b>약정갱신·유선 순신규 개통건의 지출(추지·페이백)이 유선 리베이트를 넘으면 미지급</b><br>
+        · 지표 모수 = 무선 개통에서 <b>2ND · 중고 · 태블릿/패드 · 시니어(만 65세 이상 또는 '시니어') · 키즈/주니어 · 모자</b>를 뺀 건
       </div>
       <div class="inc-scroll">
         <table class="inc-table" id="incTable">
@@ -4098,23 +4098,21 @@
               <th class="nm">담당자</th>
               <th>인센티브<small>지급 합계</small></th>
               <th>110K<small>95%↑</small></th>
-              <th>필수팩L<small>55%↑</small></th>
               <th>보험<small>60%↑</small></th>
-              <th>캐치콜<small>100%</small></th>
-              <th>카드<small>5건↑</small></th>
+              <th>캐치콜<small>90%↑</small></th>
+              <th>카드<small>4건↑</small></th>
               <th>무선<small>건 · 지급률</small></th>
               <th>무선 지급<small>리베이트×%</small></th>
               <th>유선<small>포인트</small></th>
-              <th>유선 지급<small>10P당 20만</small></th>
-              <th>리뷰<small>70%↑</small></th>
-              <th>단골<small>10건↑</small></th>
+              <th>유선 지급<small>5P당 5만</small></th>
+              <th>차감<small>미달 지표×10%</small></th>
             </tr>
           </thead>
           <tbody id="incTableBody"></tbody>
           <tfoot id="incTableFoot"></tfoot>
         </table>
       </div>
-      <p class="inc-note">리뷰·단골은 장부에 없어 직접 적습니다(입력하면 바로 저장). 비어 있으면 <b>미지급</b>으로 계산됩니다.</p>
+      <p class="inc-note">지표는 장부에서 자동 집계합니다(입력할 것 없음). 못 넘긴 지표 수 × 10%를 무선+유선 합계에서 차감합니다.</p>
     </div>
 
   </div>
@@ -16458,50 +16456,29 @@
   }
 
   /* =========================================================
-     v104 — 🎯 인센티브 (관리자 전용)
+     v108-g1 — 🎯 인센티브 (관리자 전용) · 괴산점 실제 기준
      ---------------------------------------------------------
-     사장님이 2026-12-01 에 주신 「인센티브 최종안」을 직원별로 자동 계산한다.
-     · 5지표 : 110K 이상 95% · 필수팩L 55% · 단말보험 60% · 캐치콜플러스 100% · 제휴카드 5건
-                4개만 달성하면 남은 1개는 유예 → 지급
-     · 무선   : 무선 개통(중고 포함) 30/40/50/60/90건 → 10/15/20/25/30% (무선 리베이트 기준)
-     · 유선   : 유선 포인트 10P당 200,000원 (유선 리베이트의 70% 까지)
-     · 게이트 : 리뷰 70% 미만 · 단골 10건 미만이면 미지급
-                 (장부에 없는 값이라 관리자가 직접 입력 → 이 기기의 localStorage)
+     사장님이 2026-12-02 에 주신 「괴산점 실제 인센티브 기준」으로 직원별로 자동 계산한다.
+     · 4지표 : 110K 이상 95% · 제휴카드 4건 · 단말보험 60% · 캐치콜플러스 90%
+               4개 다 넘기면 100%, 못 넘긴 지표 1개마다 10%씩 차감 (최대 40%)
+     · 무선   : 무선 개통 10/20/30/40/50건 → 10/15/20/25/30% (무선 순마진 기준)
+     · 유선   : 유선 포인트 5P당 50,000원
+                단 약정갱신·유선 순신규 건의 지출(추지·페이백)이 유선 리베이트를 넘으면 미지급
+     · 지표 모수 제외 : 2ND · 중고 · 태블릿/패드 · 시니어(만 65세 이상 또는 '시니어')
+                        · 키즈/주니어 · 모자
      · 직원 모드에서는 .admin-only 로 통째로 숨고, 계산 결과도 DOM 에 넣지 않는다
      ========================================================= */
-  var INC_KEY = 'kt_goesan_incentive_v1';
   var INC_RULE = {
-    k110: 95, packL: 55, ins: 60, catch: 100, card: 5,
-    tiers: [[90, 30], [60, 25], [50, 20], [40, 15], [30, 10]],
-    wiredPerP: 10, wiredWon: 200000, wiredCapPct: 70,
-    reviewMin: 70, loyalMin: 10
+    k110: 95, ins: 60, catch: 90, card: 4,
+    tiers: [[50, 30], [40, 25], [30, 20], [20, 15], [10, 10]],
+    wiredPerP: 5, wiredWon: 50000,
+    missDeduct: 10
   };
-  var INC_PACKL_RE = /필수팩\s*L/i;
   var INC_CATCH_RE = /캐치콜/;
   var INC_KIDS_RE = /키즈|주니어/;
+  var INC_SENIOR_RE = /시니어/;
+  var INC_MOJA_RE = /모자/;
   var INC_TABLET_RE = /탭|패드|아이패드|ipad/i;
-  var incMemo = null;
-
-  function incLoad() {
-    if (incMemo) return incMemo;
-    try { incMemo = JSON.parse(localStorage.getItem(INC_KEY) || '{}') || {}; } catch (e) { incMemo = {}; }
-    return incMemo;
-  }
-  function incVal(month, staff, kind) {
-    var d = incLoad()[month], v = d && d[staff];
-    if (!v || v[kind] == null || v[kind] === '') return null;
-    var n = Number(v[kind]);
-    return isFinite(n) ? n : null;
-  }
-  function incSet(month, staff, kind, val) {
-    if (!month || !staff) return;
-    var all = incLoad();
-    if (!all[month]) all[month] = {};
-    if (!all[month][staff]) all[month][staff] = {};
-    if (val == null) delete all[month][staff][kind];
-    else all[month][staff][kind] = val;
-    try { localStorage.setItem(INC_KEY, JSON.stringify(all)); } catch (e) {}
-  }
 
   // 무선 개통 건수 → 리베이트 지급률(%) · 30건 미만은 0%
   function incTierPct(n) {
@@ -16519,8 +16496,8 @@
     function slot(name) {
       var n = String(name == null ? '' : name).replace(/\s+/g, ' ').trim() || '미지정';
       if (!map[n]) {
-        map[n] = { name: n, w: 0, base: 0, k110: 0, packL: 0, ins: 0, catch: 0,
-          cards: 0, rebW: 0, rebL: 0, pW: 0, pL: 0, used: 0, n: 0 };
+        map[n] = { name: n, w: 0, base: 0, k110: 0, ins: 0, catch: 0,
+          cards: 0, rebW: 0, netW: 0, rebL: 0, lReb: 0, lSpend: 0, lOver: false, pW: 0, pL: 0, used: 0, n: 0 };
         order.push(n);
       }
       return map[n];
@@ -16535,22 +16512,36 @@
       o.n++;
       var slots = typeSlots(r.개통유형 || '');
       var nm = netMargin(r);
+      var spend = (Number(nm.extra) || 0) + (Number(nm.card) || 0) + (Number(nm.bank) || 0);
       o.cards += cardCountOf(r.제휴카드);
       o.rebL += nm.wired;
       o.used += Number(nm.used) || 0;
       if (nm.wirelessAll) o.rebW += nm.wirelessAll;
+      /* 무선 순마진 = 무선 리베이트 + 중고폰 — 추지·페이백 (무선 건) */
+      if (slots.w) o.netW += (Number(nm.wirelessAll) || 0) + (Number(nm.used) || 0) - spend;
+      /* 단 약정갱신·순신규 개통건 리베이트 초과시 미지급 — 유선 단독 건의 순마진이 마이너스인지 */
+      if (slots.l && !slots.w) {
+        o.lReb += Number(nm.wired) || 0;
+        o.lSpend += spend;
+        if ((Number(nm.wired) || 0) + (Number(nm.used) || 0) - spend < 0) o.lOver = true;
+      }
       if (slots.w) {
         o.w++;
         var addon = String(r.부가서비스 == null ? '' : r.부가서비스);
+        var planTx = String(r.요금제 || '');
+        var memoTx = String(r.메모 || '');
+        var modelTx = String(r.기종 || '');
+        var typeTx = String(r.개통유형 || '') + ' ' + String(r.특수조건 || '');
         var excl = slots.w === '2ND' || isUsedUnitRec(r)
-          || INC_KIDS_RE.test(String(r.요금제 || ''))
-          || INC_TABLET_RE.test(String(r.기종 || ''));
-        if (ageAt(r.생년월일, r.개통일) >= 75) excl = true;
+          || INC_TABLET_RE.test(modelTx)                                // 태블릿·패드·아이패드
+          || INC_KIDS_RE.test(planTx + ' ' + memoTx + ' ' + modelTx)      // 키즈·주니어
+          || INC_SENIOR_RE.test(planTx + ' ' + memoTx)                    // 시니어 요금제·메모
+          || INC_MOJA_RE.test(planTx + ' ' + memoTx + ' ' + typeTx);      // 모자
+        if (ageAt(r.생년월일, r.개통일) >= 65) excl = true;               // 만 65세 이상 시니어
         if (!excl) {
           o.base++;
           var plan = Math.max(planMonthly(r.요금제), kidsPlanLine(r));
           if (plan >= 110000) o.k110++;
-          if (INC_PACKL_RE.test(addon)) o.packL++;
           if (isInsured(r.단말보험)) o.ins++;
           if (INC_CATCH_RE.test(addon)) o.catch++;
         }
@@ -16559,56 +16550,56 @@
       o.pW += ps.w; o.pL += ps.l;
     }
 
-    var rows = [], tot = { w: 0, base: 0, k110: 0, packL: 0, ins: 0, catch: 0, cards: 0,
-      rebW: 0, rebL: 0, pW: 0, pL: 0, used: 0, wPay: 0, lPay: 0, pay: 0, n: 0, ok: 0 };
+    var rows = [], tot = { w: 0, base: 0, k110: 0, ins: 0, catch: 0, cards: 0,
+      rebW: 0, netW: 0, rebL: 0, pW: 0, pL: 0, used: 0, wPay: 0, lPay: 0, grossPay: 0, pay: 0, cut: 0,
+      n: 0, ok: 0, lOver: 0 };
     for (i = 0; i < order.length; i++) {
       var q = map[order[i]];
-      var review = incVal(month, q.name, 'review');
-      var loyal = incVal(month, q.name, 'loyal');
-      // 아무 실적도 없고 입력도 없는 사람은 카드에서 뺀다(명부 순서는 그대로)
-      if (!q.n && review == null && loyal == null) continue;
+      // 이 달 기록이 없는 사람은 카드에서 뺀다(명부 순서는 그대로)
+      if (!q.n) continue;
       var pct = incTierPct(q.w);
-      var wPay = Math.round(q.rebW * pct / 100);
+      var wPay = Math.round(Math.max(0, q.netW) * pct / 100);
       var pUnits = Math.floor((Math.round(q.pL * 10) / 10 + 1e-6) / INC_RULE.wiredPerP);
       var lRaw = pUnits * INC_RULE.wiredWon;
-      var lCap = Math.max(0, Math.round(q.rebL * INC_RULE.wiredCapPct / 100));
-      var lPay = Math.max(0, Math.min(lRaw, lCap));
+      // 약정갱신·유선 순신규 건의 지출이 유선 리베이트(+중고폰)를 넘었으면 유선 인센티브는 미지급
+      var lOver = !!q.lOver || (q.lSpend > 0 && q.lReb - q.lSpend < 0);
+      var lPay = lOver ? 0 : lRaw;
       var m110 = incMet(q.k110, q.base, INC_RULE.k110);
-      var mPack = incMet(q.packL, q.base, INC_RULE.packL);
       var mIns = incMet(q.ins, q.base, INC_RULE.ins);
       var mCatch = incMet(q.catch, q.base, INC_RULE.catch);
       var mCard = q.cards >= INC_RULE.card;
-      var metN = (m110 ? 1 : 0) + (mPack ? 1 : 0) + (mIns ? 1 : 0) + (mCatch ? 1 : 0) + (mCard ? 1 : 0);
+      var metN = (m110 ? 1 : 0) + (mIns ? 1 : 0) + (mCatch ? 1 : 0) + (mCard ? 1 : 0);
+      var missed = 4 - metN;
+      var deductPct = missed * INC_RULE.missDeduct;      // 못 넘긴 지표 1개당 10% 차감
+      var grossPay = wPay + lPay;
+      var pay = grossPay > 0 ? Math.round(grossPay * (100 - deductPct) / 100) : 0;
+      var cut = grossPay - pay;
       var why = [];
-      if (metN < 4) why.push('지표 ' + metN + '/5 (4개 이상 필요)');
-      if (review == null) why.push('리뷰 미입력');
-      else if (review < INC_RULE.reviewMin) why.push('리뷰 ' + review + '% (70% 이상 필요)');
-      if (loyal == null) why.push('단골 미입력');
-      else if (loyal < INC_RULE.loyalMin) why.push('단골 ' + loyal + '건 (10건 이상 필요)');
-      var ok = why.length === 0;
-      // 지표는 넘었는데 리뷰·단골을 아직 안 적었으면 '미지급'이 아니라 '확인 전'으로 둔다
-      var hold = !ok && metN >= 4 && (review == null || loyal == null);
+      if (lOver) why.push('유선 리베이트 초과로 유선 인센티브 미지급');
+      if (!grossPay) why.push('무선·유선 인센티브 없음 (무선 ' + q.w + '건 · 유선 ' + pText(q.pL) + ')');
       var row = {
-        name: q.name, n: q.n, w: q.w, base: q.base, k110: q.k110, packL: q.packL, ins: q.ins,
-        catch: q.catch, cards: q.cards, rebW: q.rebW, rebL: q.rebL, used: q.used,
+        name: q.name, n: q.n, w: q.w, base: q.base, k110: q.k110, ins: q.ins,
+        catch: q.catch, cards: q.cards, rebW: q.rebW, netW: Math.round(q.netW), rebL: q.rebL,
+        lReb: q.lReb, used: q.used, lSpend: q.lSpend,
         pW: Math.round(q.pW * 10) / 10, pL: Math.round(q.pL * 10) / 10,
-        pct: pct, wPay: wPay, lRaw: lRaw, lCap: lCap, lPay: lPay, pUnits: pUnits,
-        met: { k110: m110, packL: mPack, ins: mIns, catch: mCatch, card: mCard }, metN: metN,
-        review: review, loyal: loyal, ok: ok, hold: hold, why: why, pay: ok ? (wPay + lPay) : 0,
-        guess: wPay + lPay
+        pct: pct, wPay: wPay, lRaw: lRaw, lPay: lPay, pUnits: pUnits, lOver: lOver,
+        met: { k110: m110, ins: mIns, catch: mCatch, card: mCard }, metN: metN,
+        missed: missed, deductPct: deductPct, grossPay: grossPay, cut: cut,
+        ok: pay > 0, hold: false, why: why, pay: pay, guess: grossPay
       };
       rows.push(row);
-      tot.w += row.w; tot.base += row.base; tot.k110 += row.k110; tot.packL += row.packL;
+      tot.w += row.w; tot.base += row.base; tot.k110 += row.k110;
       tot.ins += row.ins; tot.catch += row.catch; tot.cards += row.cards;
-      tot.rebW += row.rebW; tot.rebL += row.rebL; tot.pW += row.pW; tot.pL += row.pL; tot.used += row.used;
-      tot.wPay += row.wPay; tot.lPay += row.lPay; tot.pay += row.pay; tot.n += row.n;
+      tot.rebW += row.rebW; tot.netW += row.netW; tot.rebL += row.rebL; tot.pW += row.pW; tot.pL += row.pL; tot.used += row.used;
+      tot.wPay += row.wPay; tot.lPay += row.lPay; tot.grossPay += row.grossPay;
+      tot.pay += row.pay; tot.cut += row.cut; tot.n += row.n;
       tot.ok += row.ok ? 1 : 0;
+      if (row.lOver) tot.lOver += 1;
     }
     tot.pW = Math.round(tot.pW * 10) / 10;
     tot.pL = Math.round(tot.pL * 10) / 10;
     tot.mra = mraMatrixAmount(tot.pW, tot.pL);   // 매장 MRA-00-01 (무선 P × 유선 P, VAT 포함)
     tot.metN = (incMet(tot.k110, tot.base, INC_RULE.k110) ? 1 : 0)
-      + (incMet(tot.packL, tot.base, INC_RULE.packL) ? 1 : 0)
       + (incMet(tot.ins, tot.base, INC_RULE.ins) ? 1 : 0)
       + (incMet(tot.catch, tot.base, INC_RULE.catch) ? 1 : 0)
       + (tot.cards >= INC_RULE.card ? 1 : 0);
@@ -16632,22 +16623,25 @@
     }
     var html = '', i;
     if (st.rows.length) {
-      html += '<div class="inc-foot" style="margin:0 0 1px">이 달 지급 <b>' + fmtNum(st.tot.ok) + '명</b> · 예상 합계 <b>'
-        + fmtNum(st.tot.pay) + '원</b></div>';
+      html += '<div class="inc-foot" style="margin:0 0 1px">이 달 인센티브 <b>' + fmtNum(st.tot.pay) + '원</b>'
+        + (st.tot.cut ? ' <span class="inc-dim">(지표 차감 −' + fmtNum(st.tot.cut) + '원)</span>' : '') + '</div>';
     }
     for (i = 0; i < st.rows.length; i++) {
       var q = st.rows[i];
-      var cls = q.metN >= 5 ? 'ok' : (q.metN === 4 ? 'warn' : 'no');
+      var cls = q.metN >= 4 ? 'ok' : (q.metN === 3 ? 'warn' : 'no');
       var amt = q.ok
         ? '<span class="inc-amt">' + fmtNum(q.pay) + '원</span>'
-        : (q.hold ? '<span class="inc-amt hold">확인 전</span>' : '<span class="inc-amt zero">미지급</span>');
-      var why = q.ok
-        ? '무선 ' + fmtNum(q.wPay) + ' + 유선 ' + fmtNum(q.lPay) + ' · 리뷰 ' + q.review + '% · 단골 ' + q.loyal + '건'
-        : (q.hold ? '리뷰·단골을 적으면 지급됩니다 (예상 ' + fmtNum(q.guess) + '원)'
-          : q.why.join(' · ') + (q.guess ? ' (예상 ' + fmtNum(q.guess) + '원)' : ''));
+        : '<span class="inc-amt zero">0원</span>';
+      var metTxt = q.metN >= 4
+        ? '4/4 달성 (100%)'
+        : q.metN + '/4 달성 (' + q.missed + '개 미달 · −' + q.deductPct + '% 차감)';
+      var why = '무선 순마진 ' + fmtNum(q.netW) + ' × ' + q.pct + '% = ' + fmtNum(q.wPay) + ' + 유선 ' + fmtNum(q.lPay)
+        + (q.cut ? ' − 차감 ' + fmtNum(q.cut) : '') + ' · ' + metTxt
+        + (q.lOver ? ' · 유선 리베이트 초과로 유선 미지급' : '')
+        + (!q.grossPay ? ' · ' + q.why.join(' · ') : '');
       html += '<div class="inc-row ' + (q.ok ? 'pay' : 'no') + '">' +
         '<span class="inc-name">' + esc(q.name) + '</span>' +
-        '<span class="inc-b ' + cls + '">지표 ' + q.metN + '/5' + (q.metN === 4 ? ' 유예' : '') + '</span>' +
+        '<span class="inc-b ' + cls + '">' + q.metN + '/4' + (q.metN < 4 ? ' −' + q.deductPct + '%' : ' 100%') + '</span>' +
         '<span class="inc-mid">무선 ' + fmtNum(q.w) + '건' + (q.pct ? ' · ' + q.pct + '%' : '') +
           ' · 유선 ' + pText(q.pL) + '</span>' + amt +
         '<span class="inc-why">' + esc(why) + '</span>' +
@@ -16683,36 +16677,31 @@
     var html = '';
     for (i = 0; i < st.rows.length; i++) {
       var q = st.rows[i];
-      var inp = function (kind, val, max) {
-        return '<input class="inc-inp' + (val != null ? ' on' : '') + '" type="number" inputmode="numeric"' +
-          ' min="0" max="' + max + '" step="1" value="' + (val != null ? val : '') + '"' +
-          ' data-inc="' + kind + '" data-inc-staff="' + esc(q.name) + '" data-inc-month="' + esc(month) + '"' +
-          ' aria-label="' + esc(q.name + ' ' + (kind === 'review' ? '리뷰 작성률' : '단골 등록 건수')) + '">' +
-          '<span class="inc-unit">' + (kind === 'review' ? '%' : '건') + '</span>';
-      };
-      var gate = q.ok
-        ? '' : (q.hold ? '리뷰·단골 입력 전' : (q.metN >= 4 ? '리뷰·단골 미달' : '지표 미달'));
+      var metTxt = q.metN >= 4
+        ? '4/4 달성 (100%)'
+        : q.metN + '/4 달성 (' + q.missed + '개 미달 · −' + q.deductPct + '% 차감)';
       html += '<tr>' +
         '<td class="nm">' + esc(q.name) + '</td>' +
-        '<td><b class="inc-pay' + (q.ok ? '' : (q.hold ? ' hold' : ' zero')) + '">' +
-          (q.ok ? fmtNum(q.pay) + '원' : (q.hold ? '확인 전' : '미지급')) + '</b>' +
-          '<span class="inc-gate">' + esc(q.ok ? '무선 ' + fmtNum(q.wPay) + ' + 유선 ' + fmtNum(q.lPay) : gate) + '</span></td>' +
+        '<td><b class="inc-pay' + (q.ok ? '' : ' zero') + '">' +
+          fmtNum(q.pay) + '원</b>' +
+          '<span class="inc-gate">' + esc(metTxt) + '</span>' +
+          '<span class="inc-sub">무선 ' + fmtNum(q.wPay) + ' + 유선 ' + fmtNum(q.lPay) + '</span></td>' +
         '<td>' + rateCell(q.k110, q.base, INC_RULE.k110, q.met.k110) + '</td>' +
-        '<td>' + rateCell(q.packL, q.base, INC_RULE.packL, q.met.packL) + '</td>' +
         '<td>' + rateCell(q.ins, q.base, INC_RULE.ins, q.met.ins) + '</td>' +
         '<td>' + rateCell(q.catch, q.base, INC_RULE.catch, q.met.catch) + '</td>' +
         '<td><b class="' + (q.met.card ? 'inc-ok' : 'inc-ng') + '">' + fmtNum(q.cards) + '건</b>' +
-          '<span class="inc-sub">5건↑' + (q.met.card ? ' ✓' : '') + '</span></td>' +
-        '<td>' + fmtNum(q.w) + '건<span class="inc-sub">' + (q.pct ? q.pct + '%' : '30건 미만') + '</span></td>' +
-        '<td>' + moneyCell(q.wPay) + '</td>' +
-        '<td>' + pText(q.pL) + '<span class="inc-sub">' + q.pUnits + '구간' + (q.lRaw > q.lCap ? ' · 상한' : '') + '</span></td>' +
-        '<td>' + moneyCell(q.lPay) + '</td>' +
-        '<td>' + inp('review', q.review, 100) + '</td>' +
-        '<td>' + inp('loyal', q.loyal, 999) + '</td>' +
+          '<span class="inc-sub">4건↑' + (q.met.card ? ' ✓' : '') + '</span></td>' +
+        '<td>' + fmtNum(q.w) + '건<span class="inc-sub">' + (q.pct ? q.pct + '%' : '10건 미만') + '</span></td>' +
+        '<td>' + moneyCell(q.wPay) + '<span class="inc-sub">순마진 ' + fmtNum(q.netW) + ' × ' + q.pct + '%</span></td>' +
+        '<td>' + pText(q.pL) + '<span class="inc-sub">' + q.pUnits + '×5P</span></td>' +
+        '<td>' + moneyCell(q.lPay) + '<span class="inc-sub">' + (q.lOver ? '리베이트 초과 미지급' : '5P당 5만원') + '</span></td>' +
+        '<td>' + (q.cut
+          ? '<b class="inc-ng">−' + fmtNum(q.cut) + '원</b><span class="inc-sub">' + q.deductPct + '% (' + q.missed + '개 미달)</span>'
+          : '<span class="inc-ok">없음</span>') + '</td>' +
         '</tr>';
     }
     if (!st.rows.length) {
-      html = '<tr><td class="nm" colspan="13" style="text-align:center;color:#9AA7B8;font-weight:700">이 달 개통 기록이 없습니다.</td></tr>';
+      html = '<tr><td class="nm" colspan="11" style="text-align:center;color:#9AA7B8;font-weight:700">이 달 개통 기록이 없습니다.</td></tr>';
     }
     body.innerHTML = html;
     if (foot) {
@@ -16720,45 +16709,31 @@
         '<td class="nm">매장 합계</td>' +
         '<td><b class="inc-pay">' + fmtNum(tot.pay) + '원</b><span class="inc-gate">지급 ' + fmtNum(tot.ok) + '명</span></td>' +
         '<td>' + rateCell(tot.k110, tot.base, INC_RULE.k110, incMet(tot.k110, tot.base, INC_RULE.k110)) + '</td>' +
-        '<td>' + rateCell(tot.packL, tot.base, INC_RULE.packL, incMet(tot.packL, tot.base, INC_RULE.packL)) + '</td>' +
         '<td>' + rateCell(tot.ins, tot.base, INC_RULE.ins, incMet(tot.ins, tot.base, INC_RULE.ins)) + '</td>' +
         '<td>' + rateCell(tot.catch, tot.base, INC_RULE.catch, incMet(tot.catch, tot.base, INC_RULE.catch)) + '</td>' +
         '<td>' + fmtNum(tot.cards) + '건</td>' +
         '<td>' + fmtNum(tot.w) + '건</td>' +
-        '<td>' + moneyCell(tot.wPay) + '</td>' +
+        '<td>' + moneyCell(tot.wPay) + '<span class="inc-sub">순마진 ' + fmtNum(tot.netW) + '</span></td>' +
         '<td>' + pText(tot.pL) + '</td>' +
         '<td>' + moneyCell(tot.lPay) + '</td>' +
-        '<td colspan="2" style="color:#9AA7B8;font-weight:700">리뷰·단골은 직원별 입력</td>' +
+        '<td>' + (tot.cut ? '<b class="inc-ng">−' + fmtNum(tot.cut) + '원</b>' : '<span class="inc-ok">없음</span>') + '</td>' +
         '</tr>';
     }
     var cards = $('incCards');
     if (cards) {
       cards.innerHTML =
-        '<div class="inc-card"><span class="k">지급 예상 합계</span><span class="v">' + fmtNum(tot.pay) + '<i>원</i></span></div>' +
-        '<div class="inc-card"><span class="k">지급 대상</span><span class="v">' + fmtNum(tot.ok) + '<i>명</i></span></div>' +
+        '<div class="inc-card"><span class="k">지급 합계</span><span class="v">' + fmtNum(tot.pay) + '<i>원</i></span></div>' +
         '<div class="inc-card"><span class="k">무선 지급</span><span class="v">' + fmtNum(tot.wPay) + '<i>원</i></span></div>' +
         '<div class="inc-card"><span class="k">유선 지급</span><span class="v">' + fmtNum(tot.lPay) + '<i>원</i></span></div>' +
-        '<div class="inc-card"><span class="k">매장 지표</span><span class="v">' + tot.metN + '<i>/5</i></span></div>';
+        '<div class="inc-card"><span class="k">지표 차감</span><span class="v">−' + fmtNum(tot.cut) + '<i>원</i></span></div>' +
+        '<div class="inc-card"><span class="k">매장 지표</span><span class="v">' + tot.metN + '<i>/4</i></span></div>';
     }
   }
 
-  /* v104 — 인센티브 입력 · 열기 (위임: 화면을 다시 그려도 살아 있게) */
+  /* v108-g1 — 인센티브 탭 열기 (위임: 화면을 다시 그려도 살아 있게) */
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (!t || !t.getAttribute) return;
-    var kind = t.getAttribute('data-inc');
-    if (kind) {
-      var staff = t.getAttribute('data-inc-staff') || '';
-      var month = t.getAttribute('data-inc-month') || incDialogMonth();
-      var raw = String(t.value == null ? '' : t.value).replace(/[^0-9]/g, '');
-      var max = kind === 'review' ? 100 : 999;
-      var val = raw === '' ? null : Math.min(max, Number(raw));
-      incSet(month, staff, kind, val);
-      t.classList.toggle('on', val != null);
-      renderIncentivePanel();
-      renderIncentiveBoard();
-      return;
-    }
     if (t.id === 'incMonth') {
       if ($('pvMonth') && t.value) $('pvMonth').value = t.value;
       renderPolicySummary();
@@ -16780,7 +16755,7 @@
      · 부가세 = 매출 총액의 부가세 (매출 × 10/110)
      · 과세표준 = 매출 − 부가세
      · 원천징수 3.3% = 과세표준 × 3.3% (소득세 3.0% + 지방소득세 0.3%)
-     · 판매수당 = 인센티브(무선 지급 + 유선 지급) — 5지표 · 리뷰/단골 게이트 그대로
+     · 판매수당 = 인센티브(무선 지급 + 유선 지급, 지표 미달 차감 반영) — 4지표 · 미달 1개당 10% 차감
      · 지급합계 = 기본급 + 판매수당 + 기타수당 / 공제합계 = 원천징수 + 기타공제 + 환수금액
      · 차인지급액 = 지급합계 − 공제합계
      · 첨부 명세서는 원천징수를 '지급합계의 3.3%'로 계산하므로 그 값도 함께 보여 준다
@@ -16914,10 +16889,9 @@
     var revenue = revW + revL + revU;                 // 매출 (중고폰 + 유무선)
     var vat = Math.round(revenue * 10 / 110);         // 매출 총액의 부가세
     var taxable = revenue - vat;                      // 과세표준
-    /* 판매수당 = 무선 지급 + 유선 성과급 (첨부 명세서: 판매수당 I17 · 유선 성과급 I18) */
-    var wPay = q.ok ? (Number(q.wPay) || 0) : 0;
-    var lPay = q.ok ? (Number(q.lPay) || 0) : 0;
-    var pay = wPay + lPay;
+    /* 판매수당 = 지표 차감까지 반된 인센티브 (무선 순마진 × % + 유선 5P당 5만) */
+    var pay = Number(q.pay) || 0;
+    var wPay = Number(q.wPay) || 0, lPay = Number(q.lPay) || 0;
     var gross = base + pay + etcPay;
     /* 첨부 명세서 3장 모두 원천징수를 '지급합계 × 3.3%'(소득세 3% + 지방소득세 0.3%)로 계산한다 */
     var taxIncome = Math.round(gross * 0.03);
@@ -16966,9 +16940,10 @@
     for (i = 0; i < PAY_STAFF.length; i++) {
       var nm = PAY_STAFF[i];
       if (seen[nm]) continue;
-      var zero = { name: nm, w: 0, base: 0, k110: 0, packL: 0, ins: 0, catch: 0, cards: 0,
-        rebW: 0, rebL: 0, pW: 0, pL: 0, used: 0, pct: 0, wPay: 0, lPay: 0, pay: 0, pUnits: 0, lCap: 0,
-        met: {}, metN: 0, review: null, loyal: null, ok: false, hold: false, why: ['이 달 기록 없음'], guess: 0 };
+      var zero = { name: nm, w: 0, base: 0, k110: 0, ins: 0, catch: 0, cards: 0,
+        rebW: 0, netW: 0, rebL: 0, pW: 0, pL: 0, used: 0, pct: 0, wPay: 0, lPay: 0, pay: 0, pUnits: 0,
+        lOver: false, met: {}, metN: 0, missed: 4, deductPct: 40, grossPay: 0, cut: 0,
+        ok: false, hold: false, why: ['이 달 기록 없음'], guess: 0 };
       var m2 = PAY_MGR[nm];
       if (m2) {
         zero.mgr = true; zero.mgrBase = storeBase; zero.mgrRate = m2.rate; zero.mgrLabel = m2.label;
@@ -17021,15 +16996,18 @@
       tot.claw += q.clawback; tot.gross += q.gross; tot.deduct += q.deduct; tot.net += q.net;
       var payCell = q.ok
         ? '<b class="inc-ok">' + fmtNum(q.pay) + '</b>'
-        : (q.hold ? '<b class="inc-pay hold">확인 전</b>' : '<b class="inc-ng">미지급</b>');
+        : '<b class="inc-ng">0</b>';
+      var incNote = q.mgr ? '매장 합산 ' + fmtNum(q.mgrBase) + ' × ' + q.mgrRate + '%'
+        : (q.ok
+          ? '무선 ' + fmtNum(q.wPay) + ' + 유선 ' + fmtNum(q.lPay) + (q.cut ? ' − 차감 ' + fmtNum(q.cut) : '') + ' · ' + q.metN + '/4'
+          : (q.why.join(' · ') || '지표·실적 없음'));
       html += '<tr>' +
         '<td class="nm">' + esc(q.name) + '<span class="inc-sub">' + esc(q.prof.birth || '생년월일 없음') + '</span></td>' +
         '<td>' + money(q.revenue) + '<span class="inc-sub">' + fmtNum(q.revW) + '+' + fmtNum(q.revL) + '+' + fmtNum(q.revU) + '</span></td>' +
         '<td>' + money(q.vat) + '</td>' +
         '<td>' + money(q.taxable) + '</td>' +
         '<td>' + money(q.wh) + '<span class="inc-sub">3.0%+0.3%</span></td>' +
-        '<td>' + payCell + '<span class="inc-sub">' + esc(q.mgr ? '매장 합산 ' + fmtNum(q.mgrBase) + ' × ' + q.mgrRate + '%'
-          : (q.ok ? '무선 ' + fmtNum(q.wPay) + ' + 유선 ' + fmtNum(q.lPay) : (q.hold ? '리뷰·단골 입력 전' : '지표·게이트'))) + '</span></td>' +
+        '<td>' + payCell + '<span class="inc-sub">' + esc(incNote) + '</span></td>' +
         '<td>' + inp('base', q.base) + '</td>' +
         '<td>' + inp('etcPay', q.etcPay) + '</td>' +
         '<td>' + inp('etcDeduct', q.etcDeduct) + '</td>' +
@@ -17172,10 +17150,12 @@
     put('W27', '기  타', payStyle({ bold: true, box: true }));
     var rows28 = [
       [q.mgr ? (q.mgrLabel || '상여금') : '판매수당', q.mgr ? '매장 MRA 합산 조건 ' + q.mgrRate + '% — MRA-00-01 표(무선 ' + q.mgrPw + 'P × 유선 ' + (q.mgrPl + q.mgrGoesan) + 'P) ' + fmtNum(q.mgrBase) + '원 × ' + q.mgrRate + '%'
-        : '무선 리베이트 × ' + (q.inc.pct || 0) + '% — 무선 ' + q.inc.w + '건 · ' + fmtNum(q.wPay) + '원'],
+        : '무선 순마진 ' + fmtNum(q.inc.netW) + ' × ' + (q.inc.pct || 0) + '% = ' + fmtNum(q.wPay) + '원 (무선 ' + q.inc.w + '건)'],
       ['환수금액', q.clawback ? String(q.clawback) : '-'],
-      ['실력지표', q.mgr ? '— (매장 MRA 합산 5% 조건)' : '5지표 110K 95% · 필수팩L 55% · 보험 60% · 캐치콜 100% · 제휴카드 5건 (4개 달성 시 1개 유예) — 이번 달 ' + q.inc.metN + '/5'],
-      ['유선 성과급', '유선10P 200,000 / 과페이백 미지급 ( 판매성과에 따른 소급지급 ) — 유선 ' + q.inc.pL + 'P · ' + fmtNum(q.lPay) + '원'],
+      ['실력지표', q.mgr ? '— (매장 MRA 합산 5% 조건)' : '4지표 110K 95% · 제휴카드 4건 · 보험 60% · 캐치콜 90% — 이번 달 ' + q.inc.metN + '/4'
+        + (q.inc.metN >= 4 ? ' (100%)' : ' · ' + q.inc.missed + '개 미달 −' + q.inc.deductPct + '% 차감')],
+      ['유선 성과급', '유선 5P당 50,000 (약정갱신·순신규 건 리베이트 초과시 미지급) — 유선 ' + q.inc.pL + 'P · ' + fmtNum(q.lPay) + '원'
+        + (q.inc.lOver ? ' · 리베이트 초과로 미지급' : '')],
       ['SR 업무누락', '대납 및 업무누락 전체 금액'],
       ['근태,지각 공제', ' 월차 미제공 및 10%차감 * 횟수']
     ];
@@ -17185,8 +17165,8 @@
     }
     put('C35', '메  모  및  공  지  사  항', payStyle({ bold: true, box: true }));
     put('C36', q.ok ? '판매수당 지급 — 무선 ' + fmtNum(q.inc.wPay) + '원 + 유선 ' + fmtNum(q.inc.lPay) + '원'
-      : (q.hold ? '판매수당 확인 전 — 리뷰·단골 입력 전 (예상 ' + fmtNum(q.inc.guess) + '원)'
-        : '판매수당 미지급 — ' + (q.why.join(' · ') || '지표 미달')),
+      + (q.inc.cut ? ' (지표 차감 −' + fmtNum(q.inc.cut) + '원)' : '')
+      : '판매수당 미지급 — ' + (q.why.join(' · ') || '실적 없음'),
       payStyle({ box: true, align: 'left' }));
 
     /* 병합은 사장님이 쓰던 급여명세서 양식과 같은 모양으로 — 겹치면 엑셀이 '복구' 창을 띄운다 */
@@ -17236,13 +17216,15 @@
       ['원천징수 합계 3.3%', q.wh, '소득세 + 지방소득세'],
       ['(참고) 매출−부가세 기준 3.3%', q.altWh, '과세표준 ' + q.taxable + ' × 3.3% — 사장님 계산식'],
       [],
-      ['판매수당 (인센티브)', q.pay, q.ok ? '무선 ' + q.inc.wPay + ' + 유선 ' + q.inc.lPay : (q.hold ? '리뷰·단골 입력 전' : q.why.join(' · '))],
-      ['무선 지급', q.inc.wPay, '무선 ' + q.inc.w + '건 → ' + (q.inc.pct || 0) + '% × 무선 리베이트 ' + q.inc.rebW],
-      ['유선 지급', q.inc.lPay, '유선 ' + q.inc.pL + 'P → ' + q.inc.pUnits + '구간 × 200,000 (유선 리베이트 70% 상한 ' + q.inc.lCap + ')'],
+      ['판매수당 (인센티브)', q.pay, q.ok ? '무선 ' + q.inc.wPay + ' + 유선 ' + q.inc.lPay + ' − 지표 차감 ' + q.inc.cut : (q.why.join(' · ') || '실적 없음')],
+      ['무선 지급', q.inc.wPay, '무선 순마진 ' + q.inc.netW + ' × ' + (q.inc.pct || 0) + '% (무선 ' + q.inc.w + '건)'],
+      ['유선 지급', q.inc.lPay, '유선 ' + q.inc.pL + 'P → ' + q.inc.pUnits + '구간 × 50,000'
+        + (q.inc.lOver ? ' · 리베이트 초과로 미지급' : '')],
+      ['지표 차감', q.inc.cut, q.inc.metN >= 4 ? '4/4 달성 — 차감 없음' : q.inc.missed + '개 미달 × 10% = ' + q.inc.deductPct + '% 차감'],
       ['매장 MRA-00-01 (무선 P × 유선 P)', q.mgr ? q.mgrBase : 0, q.mgr
         ? '무선 ' + q.mgrPw + 'P × 유선 ' + (q.mgrPl + q.mgrGoesan) + 'P (우리 ' + q.mgrPl + 'P + 추가 ' + q.mgrGoesan + 'P) — VAT 포함'
         : '매장 MRA 5% 조건인 직원에게만 적용'],
-      ['5지표 달성', q.inc.metN + '/5', '110K ' + q.inc.k110 + '/' + q.inc.base + ' · 필수팩L ' + q.inc.packL + '/' + q.inc.base
+      ['4지표 달성', q.inc.metN + '/4', '110K ' + q.inc.k110 + '/' + q.inc.base
         + ' · 보험 ' + q.inc.ins + '/' + q.inc.base + ' · 캐치콜 ' + q.inc.catch + '/' + q.inc.base + ' · 카드 ' + q.inc.cards + '건'],
       [],
       ['기본급', q.base, '급여파일 관리에서 수정'],

@@ -5,7 +5,7 @@
 같은 화면을 안드로이드 앱(APK)으로도 감쌌습니다.
 
 - 웹 주소: https://tkfqjf0314-stack.github.io/goesan-store-manager/
-- 웹 버전: **v89-g1** (v88-g1 → 관리자(사장님) PIN 을 바꾸면서 앱 화면의 예전 PIN 표기를 정리)
+- 웹 버전: **v108-g1** (2026-12-02 괴산점 실제 인센티브 기준 — 4지표·무선 순마진 10~50건 10~30%·유선 5P당 5만원·미달 1개당 10% 차감)
 - 안드로이드: `KT-괴산점-개통장부.apk` · 패키지 `com.ktgoesan.ledger` · 1.0.0 — 빌드 안내 `android/README.md`
 
 ## 매장 설정 (index.html 안)
