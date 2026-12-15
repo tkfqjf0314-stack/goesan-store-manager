@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0284c7">
 <meta name="color-scheme" content="light">
-<meta name="app-version" content="v110-g1">
+<meta name="app-version" content="v111-g1">
 <meta name="description" content="KT 텔나라네트웍 괴산점 개통 관리 장부 — 일일 개통 등록, 리베이트 집계, 엑셀 내보내기">
 <title>KT 텔나라네트웍 괴산점 · 개통 관리 장부</title>
 
@@ -4070,7 +4070,8 @@
         · 무선·유선 <b>MRA-00-01 포인트</b>는 아래 12월 표로 계산합니다.<br>
         · <b>리베이트</b>(MRA-01·02·02-01·03·04 · MBA-02·05·06·07·09·11)도 12월 표로 계산합니다.<br>
         · <b>MBA-04-01(추가지원금 활성화 +3만/+1만)</b>은 12월부터 <b>적용하지 않습니다</b> (11월 기록은 그대로).<br>
-        · 적색 표기(S25 FE·모토 G56 5G·폴드7·플립7 등 8종)는 <b>12월은 운영</b>, <b>1월 정책·공시지원금 미운영 예정</b>.<br>
+        · <b>2nd Device(워치·패드)</b>는 <b>12월 12일 개통분부터 MBA-03-01</b>(전 요금제 기본 10 + 모델별 삼성/Apple)로 계산합니다 — 그 전 2nd 건은 종전대로 0원입니다.<br>
+        · 적색 표기 모델(폴드7·플립7·S25 3종·A36·Jump4·G56 · 폴더블8·S26 · 아이폰18·17·Air·17e · 폼폼푸린 · 워치7·8 40·44mm · 탭 S10 FE Plus NEW)은 <b>12월은 운영</b>, <b>1월 정책·공시지원금 미운영 예정</b>.<br>
         · 산리오캐릭터즈 키즈폰 가점·MBA-11은 <b>12/1~12/10</b>만 · 스쿨덤·Y덤 가점은 12월 표에 없음.
       </div>
       <div id="polPoints"></div>
@@ -11010,7 +11011,24 @@
     { label: '갤럭시 S25 FE', alias: M.s25fe.concat(['sms731nk', 'sm-s731nk']) },
     { label: '갤럭시 A36 5G', alias: M.a36.concat(['갤럭시a365g', 'a365g', 'sma366nk', 'sm-a366nk']) },
     { label: '갤럭시 Jump 4', alias: M.jump4.concat(['갤럭시jump4', '갤럭시점프4', 'smm366k', 'sm-m366k']) },
-    { label: '모토로라 G56 5G', alias: M.g56.concat(['모토로라g56', 'xt25292k', 'xt2529-2k']) }
+    { label: '모토로라 G56 5G', alias: M.g56.concat(['모토로라g56', 'xt25292k', 'xt2529-2k']) },
+    /* v111 — 2026-12-15 사장님 사진(MBA-03-01 · MBA-07)에 적힌 적색 표기 모델
+       · MBA-03-01 아래 「①삼성 / ②Apple」 적색 표기 목록(SM-F971(6)NK·SM-F776NK · SM-S942(7,8)NK(NEW) ·
+         SM-F966NK/SM-F766NK · SM-S937NK · SM-S931(6,8)NK / AIP18P,PM,Duo · AIP17(P,PM)(NEW) · AIPA · AIP17E)
+       · MBA-07 적색 행: SM-A366NK(A36) · SM-M366K(Jump 4) · SM-A175NK-KP(폼폼푸린) → 폼폼푸린을 더한다
+       · MBA-03-01 적색 행: 워치7 40·44mm · 워치8 40·44mm · 탭 S10 FE Plus 5G NEW → 2nd 디바이스도 1월부터 미지급
+       ※ 2027-01-01 이후는 1월 정책 표가 없어 어차피 0원이다. 이 목록은 화면의 사유·배지에만 쓰인다. */
+    { label: '갤럭시 Z 폴드8·울트라', alias: M.fold8u.concat(M.fold8, ['smf971nk', 'smf976nk', 'sma9716nk']) },
+    { label: '갤럭시 Z 플립8', alias: M.flip8.concat(['smf776nk', 'sm-f776nk']) },
+    { label: '갤럭시 S26·S26+·S26 울트라(NEW)', alias: M.s26.concat(M.s26p, M.s26u, ['sms942nk', 'sms947nk', 'sms948nk', 'sms9427nk', 'sms9428nk']) },
+    { label: '아이폰 18 프로·프로 맥스·듀오', alias: M.ip18.concat(M.duo, ['aip18p', 'aip18pm', 'aip18duo']) },
+    { label: '아이폰 17·프로·프로 맥스(NEW)', alias: M.ip17.concat(['aip17p', 'aip17pm']) },
+    { label: '아이폰 Air', alias: M.air.concat(['aipa']) },
+    { label: '아이폰 17e', alias: M.ip17e.concat(['aip17e']) },
+    { label: '폼폼푸린 키즈폰', alias: M.pom.concat(['sma175nk-kp', 'a175nk-kp']) },
+    { label: '갤럭시 워치7 40·44mm', alias: ['갤럭시워치740mm', '갤럭시워치744mm', '워치740mm', '워치744mm', 'sml305nk', 'sml315nk'] },
+    { label: '갤럭시 워치8 40·44mm', alias: ['갤럭시워치840mm', '갤럭시워치844mm', '워치840mm', '워치844mm', 'sml325nk', 'sml335nk'] },
+    { label: '갤럭시 탭 S10 FE Plus 5G NEW', alias: ['갤럭시탭s10feplus5gnew', '갤럭시탭s10feplus', '탭s10feplus', 'smx626n0'] }
   ];
   var policyOffMemo = {};
 
@@ -11297,6 +11315,8 @@
      ===================================================================== */
   var POLICY_DEC_FROM = '2026-12-01';     // 12월 표 적용 시작 (개통일)
   var MBA11_UNTIL = '2026-12-10';         // MBA-11 키즈폰 신모델 — 12월 10일까지 개통분만
+  /* v111 — MBA-03-01 2nd Device(워치·패드) 연계 정책은 12월 12일 개통분부터다 (사장님 2026-12-15 사진) */
+  var MBA0301_FROM = '2026-12-12';
 
   function polCloneRow(r) {
     var c = { name: r.name, match: (r.match || []).slice(), seg: r.seg, need: r.need, cap: r.cap, flag: r.flag };
@@ -11380,9 +11400,14 @@
       /* ⑩ MBA-06 프리미엄 모델 판매활성화 (12월 번호) ← 11월 MBA-08 */
       list.push(polClone(src.MBA08, 'DMBA06', 'MBA-06', 'MBA-06 프리미엄 모델 판매 활성화',
         '110K 이상 · MNP·기기변경만(010 미지급) · 단말할인·요금할인 무관 · 256G/512G 동일'));
-      /* ⑪ MBA-07 키즈 생애첫폰 (12월 번호) ← 11월 MBA-09 */
+      /* ⑪ MBA-07 키즈 생애첫폰 (12월 번호) ← 11월 MBA-09
+             · 12월 12일 사진(MBA-07 · 12월 1일 개통~): 010 신규 · 24개월 약정 · 단말할인·요금할인 ·
+               키즈28·38 요금제 only · 표의 추가지원금 금액 이상 입력 시 지급
+             · 지급 기준 3항: 본 정책 지급 회선은 소매 활력 정책·도매 시장대응 정책(MWA-05-01) 미지급
+               (12월 표는 활력을 MRA-03 으로 적고 있다 — 12/1 PDF 판독값(MRA-04)과 번호가 달라
+                화면에는 번호 대신 이름으로 적는다) */
       list.push(polClone(src.MBA09, 'DMBA07', 'MBA-07', 'MBA-07 키즈 생애첫폰 활성화 (도소매)',
-        '키즈28·38 요금제 only · 010 신규 · 요금할인 · 표의 추가지원금 이상 입력 시 지급 · 이 회선은 MRA-04(활력)·MWA-05-01 미지급'));
+        '키즈28·38 요금제 only · 010 신규 · 24개월 약정 · 요금할인 · 표의 추가지원금 금액 이상 입력 시 지급 · 181일 유지 · 이 회선은 소매 활력·MWA-05-01(도매 시장대응) 미지급 · 적색 3종(A36·Jump4·폼폼푸린)은 1월 개통분부터 미지급'));
       /* ⑫ MBA-09 특화모델 판매 활성화 (12월 신설) — iPhone Air 90K · 추가지원금 10만원 이상 · 중복 지급 */
       list.push({ id: 'DMBA09', code: 'MBA-09', name: 'MBA-09 특화모델 판매 활성화 (iPhone Air)',
         period: '12/1~', shape: 'need', seg: '90K', types: POL_TYPES,
@@ -11391,9 +11416,89 @@
       /* ⑬ MBA-11 키즈폰 신모델 초기 활성화 (12월 번호) ← 11월 MBA-13 — 12/1~12/10 한정 */
       list.push(polClone(src.MBA13, 'DMBA11', 'MBA-11', 'MBA-11 키즈폰 신모델 초기 활성화',
         '산리오캐릭터즈 키즈폰 · 37K 이상 · 010 신규 30 · 12월 1일~12월 10일 개통분만'));
+      /* =================================================================
+         ⑭ v111 — MBA-03-01 2nd Device 연계 정책 (12월 12일 개통~)
+         사장님이 2026-12-15 에 보내 주신 「MBA-03-01 · 2nd Device 연계 정책」 사진 그대로.
+         ---------------------------------------------------------------------
+         · 2ND(워치·패드) 개통에 **처음으로 리베이트가 생긴 표**다. 그 전에는 2ND 단가가 0원이었다.
+         · 금액 = ① 전 요금제 기본(010 10 · MNP 10(위치류 한정) · 기변 10)
+                  + ② 모델별 금액(①삼성 / ②Apple)   ← 연계단말 모바일 전 유형 · 24개월 약정 한정
+         · 가입유형: 010 ● · MNP ◐(위치류 한정) · 기변 ● / 채널: 소매·도매·온라인 ●
+         · 약정: 24개월 ● · 12개월 ◐(부분) / 지원금: 단말할인 ● · 요금할인 ●
+         · 지급 기준·유의사항(표 1~7항)
+             1. OPMD 지급 제외
+             2. 연계판매: 모바일 1회선 당 2nd Device 1회선 한정(연계 정책 수혜 금액 가장 높은 1회선)
+             3. 동일 대표코드(M&S: 세부코드) & 동일 채널 기준 지급
+             4. M-1월/M월 연계단말개통 & M월 2nd 디바이스 개통건 M월 연계 정책 적용
+             5. 정책대상 요금제 및 회선 개통일 포함 181일 유지 시 적용(연계단말·2nd 디바이스 모두)
+             6. 직전개통 포함 180일 이내 기변 건 미지급(연계단말·2nd 디바이스 모두)
+             7. 개통 후 당월 명의변경 시(연계단말 또는 2nd 디바이스) "연계 정책" 미지급
+         · 파란 글씨로 고친 칸: 갤럭시 탭 A11+ 180 → 240 · 탭 A11+ NEW 230 → 290 (고친 값으로 넣는다)
+         · 적색 표기: 워치7 40·44mm · 워치8 40·44mm · 탭 S10 FE Plus 5G NEW → 1월 정책·공시지원금 미운영 예정
+         ================================================================= */
+      list.push({ id: 'DMBA0301B', code: 'MBA-03-01',
+        name: 'MBA-03-01 2nd Device 연계 — 전 요금제 기본',
+        period: '12/12~', shape: 'grid', segs: ['전 요금제'], types: POL_TYPES,
+        note: '2ND Device 전 모델 · 전 요금제(12·24개월 약정) · 010 10 / MNP 10(위치류 한정) / 기변 10 · 아래 모델별 금액과 더해집니다',
+        rows: [gRow('운용가이드 2ND Device 전 모델', ['운용가이드2nddevice전모델'], { '전 요금제': [10, 10, 10] })] });
+      list.push({ id: 'DMBA0301', code: 'MBA-03-01',
+        name: 'MBA-03-01 2nd Device 연계 — 모델별 (①삼성 · ②Apple)',
+        period: '12/12~', shape: 'dev2', seg: '', types: ['삼성', 'Apple'],
+        note: '연계단말 모바일 전 유형 · 24개월 약정 한정 · 181일 유지 · 연계 1회선당 1회선 · 탭 A11+ 180→240 · A11+ NEW 230→290(파란 글씨 수정) · Apple Watch SE 3는 코드 두 가지(AWNSE3C 50 · AWSE3C 210) · 적색 5종(워치7 40·44mm·워치8 40·44mm·탭 S10 FE Plus 5G NEW)은 1월 정책·공시지원금 미운영 예정',
+        rows: [
+          /* 위치류 — 010 · MNP · 기변 전유형 (MNP는 위치류만) */
+          { group: '위치류', name: '갤럭시 워치7 40mm', series: '갤럭시 워치7',
+            match: ['갤럭시워치740mm', '워치740mm', 'sml305nk', 'l305'], v: [320, 0] },
+          { group: '위치류', name: '갤럭시 워치7 44mm', series: '갤럭시 워치7',
+            match: ['갤럭시워치744mm', '워치744mm', 'sml315nk', 'l315'], v: [320, 0] },
+          { group: '위치류', name: '갤럭시 워치8 40mm', series: '갤럭시 워치8',
+            match: ['갤럭시워치840mm', '워치840mm', 'sml325nk', 'l325'], v: [340, 0] },
+          { group: '위치류', name: '갤럭시 워치8 44mm', series: '갤럭시 워치8',
+            match: ['갤럭시워치844mm', '워치844mm', 'sml335nk', 'l335'], v: [330, 0] },
+          { group: '위치류', name: '갤럭시 워치8 클래식 46mm', series: '갤럭시 워치8 클래식',
+            match: ['갤럭시워치8클래식46mm', '워치8클래식', 'sml505nk', 'l505'], v: [310, 0] },
+          { group: '위치류', name: '갤럭시 워치 울트라 2025', series: '갤럭시 워치 울트라',
+            match: ['갤럭시워치울트라2025', '워치울트라2025', 'sml705nk2025', 'sml705nk', 'l705'], v: [340, 0] },
+          { group: '위치류', name: '갤럭시 워치9 40mm', series: '갤럭시 워치9',
+            match: ['갤럭시워치940mm', '워치940mm', 'sml345nk', 'l345'], v: [380, 0] },
+          { group: '위치류', name: '갤럭시 워치9 44mm', series: '갤럭시 워치9',
+            match: ['갤럭시워치944mm', '워치944mm', 'sml355nk', 'l355'], v: [310, 0] },
+          { group: '위치류', name: '갤럭시 워치 울트라2', series: '갤럭시 워치 울트라2',
+            match: ['갤럭시워치울트라2', '워치울트라2', 'sml715nk', 'l715'], v: [300, 0] },
+          /* Apple Watch SE 3 — 표에 코드가 둘로 나뉘어 금액이 다르다(AWNSE3C-40/44 50 · AWSE3C-40/44 210).
+             이름만 적으면 앱 기종 목록의 코드(AWSE3C)로 보아 210 으로 계산한다 */
+          { group: '위치류', name: 'Apple Watch SE 3 (AWNSE3C-40/44)', series: 'Apple Watch SE 3',
+            match: ['awnse3c', 'awnse3c4044'], v: [0, 50] },
+          { group: '위치류', name: 'Apple Watch SE 3 (AWSE3C-40/44)', series: 'Apple Watch SE 3',
+            match: ['awse3c', 'awse3c4044', '애플워치se3', '애플워치se', 'applewatchse3'], v: [0, 210] },
+          /* 패드류 — 010·기변 한정 (MNP 없음) */
+          { group: '패드류', name: '갤럭시 탭 A11+', series: '갤럭시 탭 A11+',
+            match: ['갤럭시탭a11+', '갤럭시탭a11플러스', '탭a11+', '탭a11플러스', 'smx236n', 'x236n'], v: [240, 0] },
+          { group: '패드류', name: '갤럭시 탭 A11+ NEW', series: '갤럭시 탭 A11+ NEW',
+            match: ['갤럭시탭a11+new', '탭a11+new', '갤럭시탭a11new', 'smx236nnew', 'x236nnew'], v: [290, 0] },
+          { group: '패드류', name: '갤럭시 탭 S10 FE Plus 5G NEW', series: '갤럭시 탭 S10 FE Plus',
+            match: ['갤럭시탭s10feplus5gnew', '갤럭시탭s10feplus', '탭s10feplus', 'smx626n0', 'x626n0'], v: [220, 0] },
+          { group: '패드류', name: 'iPad 11세대 A16 128', series: 'iPad 11세대',
+            match: ['ipad11세대a16128', 'ipad11세대', 'ipada16128', '아이패드11세대'], v: [0, 200] },
+          { group: '패드류', name: 'iPad Air 11 M2', series: 'iPad Air 11',
+            match: ['ipadair11m2', 'ipadair11', 'ipada-m2-11', '아이패드에어11'], v: [0, 200] },
+          { group: '패드류', name: 'iPad Air 13 M2', series: 'iPad Air 13',
+            match: ['ipadair13m2', 'ipadair13', 'ipada-m2-13', '아이패드에어13'], v: [0, 200] }
+        ] });
       return list;
     })()
   };
+
+  /* v111 — 정책표 행 번호(__i)를 미리 매겨 둔다
+     · 관리자가 고친 값(kt_policy_v1)의 열쇠가 '표 id|행 번호|구간|유형'이다.
+       그런데 행 번호는 정책 계산표 창을 열어 그릴 때만 매겨져서, 창을 한 번도 안 연 기기에서는
+       저장해 둔 고친 값이 계산에 걸리지 않았다(열쇠가 'undefined'). 표를 만들 때 미리 매긴다. */
+  (function () {
+    var lists = [POLICY_DEFAULT.rebate, POLICY_DEC.rebate], i, j;
+    for (i = 0; i < lists.length; i++) {
+      for (j = 0; j < lists[i].length; j++) polRowIndex(lists[i][j]);
+    }
+  })();
 
   function polDec(id) {
     var list = POLICY_DEC.rebate, i;
@@ -11715,6 +11820,84 @@
     var s = row.__solo;
     if (!s) s = row.__solo = { id: pol.id, rows: [row], types: pol.types, shape: pol.shape };
     return s;
+  }
+
+  /* v111 — 2nd Device(워치·패드) 기종 이름 맞추기 — MBA-03-01 표 전용
+     · 공통 매칭(polFindRow)은 괄호·용량만 떼는데, 워치·패드는 크기(40mm·44mm)와 인치(11"·13")가
+       이름에 붙어 정확히 맞지 않는다 → 여기서는 따옴표·인치·하이픈을 지우고 비교한다.
+     · 크기를 적지 않은 이름('갤럭시 워치8')은 시리즈로 본다 — 금액이 하나면 그 금액,
+       둘 이상(워치8 40mm 34만 · 44mm 33만)이면 **비우고** 크기를 적으라고 알린다. */
+  function sdKey(s) {
+    return mkey(s).replace(/["'’”"\u2033]/g, '').replace(/인치/g, '').replace(/[-/]/g, '');
+  }
+  function sdRowKeys(row) {
+    if (row.__sdk) return row.__sdk;
+    var out = [], i;
+    out.push(sdKey(row.name));
+    for (i = 0; i < (row.match || []).length; i++) out.push(sdKey(row.match[i]));
+    row.__sdk = out;
+    return out;
+  }
+  // 이름이 패턴과 같은가 — 정확 일치(1000+) 우선, 그 뒤에 5G·mm·용량 같은 꼬리만 붙은 경우
+  function sdHit(key, pat) {
+    if (!key || !pat) return 0;
+    if (key === pat) return 1000 + pat.length;
+    if (key.indexOf(pat) === 0) {
+      var tail = key.slice(pat.length);
+      if (tail.length <= 6 && /^(?:5g|lte|new|신모델|\d{2}mm|\d{2}|mm|m\d|\d+g|\d+gb|128|256|512)$/.test(tail)) return pat.length;
+    }
+    return 0;
+  }
+  // 2nd Device 기종 글자 → { row } 또는 { amb:[행…] } (크기가 모호함) 또는 null
+  function secondDevFind(pol, modelText) {
+    if (!pol) return null;
+    var memo = pol.__sd || (pol.__sd = {});
+    var mk = String(modelText == null ? '' : modelText).toLowerCase().replace(/\s+/g, '');
+    if (memo.hasOwnProperty(mk)) return memo[mk];
+    var out = { row: null, amb: [] }, keys = [], parts = modelParts(modelText), i, j, k;
+    for (i = 0; i < parts.length; i++) keys.push(sdKey(parts[i]));
+    var best = 0, bestRow = null;
+    for (i = 0; i < pol.rows.length; i++) {
+      var pats = sdRowKeys(pol.rows[i]);
+      for (j = 0; j < pats.length; j++) {
+        for (k = 0; k < keys.length; k++) {
+          var sc = sdHit(keys[k], pats[j]);
+          if (sc > best) { best = sc; bestRow = pol.rows[i]; }
+        }
+      }
+    }
+    if (bestRow) out.row = bestRow;
+    else {
+      /* 크기를 안 적은 이름 — 시리즈별로 모아 금액이 하나인지 본다 */
+      var grp = {}, sk;
+      for (i = 0; i < pol.rows.length; i++) {
+        sk = sdKey(pol.rows[i].series || pol.rows[i].name);
+        if (!sk) continue;
+        if (!grp[sk]) grp[sk] = [];
+        grp[sk].push(pol.rows[i]);
+      }
+      var bs = 0, bsKey = '';
+      for (sk in grp) {
+        if (!Object.prototype.hasOwnProperty.call(grp, sk)) continue;
+        for (k = 0; k < keys.length; k++) {
+          var sc2 = sdHit(keys[k], sk);
+          if (sc2 > bs) { bs = sc2; bsKey = sk; }
+        }
+      }
+      if (bsKey) {
+        var same = grp[bsKey], amtOf = {}, uniq = [], am, m;
+        for (i = 0; i < same.length; i++) {
+          m = same[i];
+          am = Math.max(Number(m.v && m.v[0]) || 0, Number(m.v && m.v[1]) || 0);
+          if (amtOf[am]) continue;
+          amtOf[am] = 1;
+          uniq.push(m);
+        }
+        if (uniq.length === 1) out.row = uniq[0]; else out.amb = uniq;
+      }
+    }
+    if (Object.keys(memo).length < 2000) memo[mk] = out;
+    return out;
   }
 
   /* v88 — 기종 ↔ 정책표 매칭을 그대로 확인할 수 있는 작은 창(점검용). 앱 화면은 쓰지 않는다 */
@@ -12122,9 +12305,54 @@
       res.second = true;
       /* v100 — 이번 달(2026-11) 2ND 는 단가 0원으로 표시 (사장님 지시) */
       res.secondZero = secondUnitZero(rec);
+      /* v111 — 2026-12-12 개통분부터 MBA-03-01 2nd Device 연계 정책으로 계산한다
+         · 금액 = 전 요금제 기본(010·MNP·기변 각 10) + 모델별 금액(삼성/Apple)   (단위 천원)
+         · 2ND 는 도도매 차감 없음(POLICY_CUT['2ND'] 없음) — 표에 도도매 차감이 적혀 있지 않다 */
+      if (!res.secondZero && iso >= MBA0301_FROM) {
+        var bPol = polDec('DMBA0301B'), mPol = polDec('DMBA0301');
+        /* 기본 10 은 010·MNP·기변 모두 같다. 기록에 유형이 적혀 있으면 그 칸을 본다(관리자가 고칠 수 있게) */
+        var t2nd = /번호이동|mnp/i.test(String(rec.개통유형 || '') + ' ' + String(rec.특수조건 || '')) ? 'MNP'
+          : (/신규|010/.test(String(rec.개통유형 || '') + ' ' + String(rec.특수조건 || '')) ? '010' : '기변');
+        var baseV = (bPol && bPol.rows[0]) ? polCell(bPol, bPol.rows[0], '전 요금제', t2nd, iso) : 0;
+        var hit2 = secondDevFind(mPol, rec.기종);
+        var modelV = 0, modelNm = '';
+        if (hit2 && hit2.row) {
+          modelNm = hit2.row.name;
+          modelV = Math.max(polCell(mPol, hit2.row, '', '삼성', iso), polCell(mPol, hit2.row, '', 'Apple', iso));
+        }
+        if (baseV) {
+          res.items.push({ id: 'MBA-03-01', name: 'MBA-03-01 2nd Device 기본(전 요금제)',
+            amount: baseV * POLICY_DEFAULT.unit, detail: '전 요금제 · 010·기변 10 / MNP 10(위치류 한정)' });
+          res.sum += baseV * POLICY_DEFAULT.unit;
+        }
+        if (modelV) {
+          res.items.push({ id: 'MBA-03-01', name: 'MBA-03-01 2nd Device 모델',
+            amount: modelV * POLICY_DEFAULT.unit, detail: '24개월 약정 · 연계단말 전 유형 · ' + modelNm });
+          res.sum += modelV * POLICY_DEFAULT.unit;
+        }
+        if (!hit2 || (!hit2.row && !(hit2.amb && hit2.amb.length))) {
+          res.notes.push('MBA-03-01 표에 없는 2nd 디바이스 모델입니다 — 전 요금제 기본(10)만 계산했습니다. 모델별 금액은 직접 입력하세요.');
+        } else if (hit2.amb && hit2.amb.length) {
+          res.notes.push('MBA-03-01은 크기마다 금액이 다릅니다 — 기종에 크기를 적어 주세요 (' +
+            hit2.amb.map(function (x) {
+              return x.name + ' ' + fmtNum(Math.max(Number(x.v[0]) || 0, Number(x.v[1]) || 0) * POLICY_DEFAULT.unit) + '원';
+            }).join(' / ') + '). 지금은 전 요금제 기본만 계산했습니다.');
+        }
+        res.notes.push('MBA-03-01(2nd Device): 24개월 약정 · 181일 유지 · 연계 모바일 1회선당 2nd 디바이스 1회선(금액 가장 높은 1회선) · 동일 대표코드·동일 채널 · 180일 이내 기변·당월 명의변경 미지급 · OPMD 지급 제외.');
+        if (t2nd === 'MNP' && hit2 && hit2.row && hit2.row.group === '패드류') {
+          res.notes.push('MBA-03-01의 MNP는 위치류(워치)만입니다 — 패드류는 010·기변만 지급됩니다.');
+        }
+        if (res.sum > 0) {
+          res.sum = Math.round(res.sum);
+          res.total = res.sum;      // 2ND 는 도도매 차감 없음
+          res.has = true;
+        }
+        return res;
+      }
       res.notes.push(res.secondZero
         ? '2ND(세컨드 디바이스)는 단가 0원으로 표시합니다 (2026-11).'
-        : '2ND(세컨드 디바이스)는 MRA 기본·모델·활력 리베이트 대상이 아닙니다. 무선 리베이트를 쓰면 직접 입력하세요.');
+        : '2ND(세컨드 디바이스)는 MRA 기본·모델·활력 리베이트 대상이 아닙니다. 무선 리베이트를 쓰면 직접 입력하세요.' +
+          (iso < MBA0301_FROM ? ' (2nd Device 연계 정책 MBA-03-01은 2026-12-12 개통분부터입니다)' : ''));
       return res;
     }
     /* v103 — 12월 1일~12월 31일 개통분은 12월 표(POLICY_DEC)로, 그 뒤(2027-01~)는 1월 표가 없어 0원(미정)으로 계산한다.
@@ -12214,7 +12442,7 @@
           res.notes.push('MBA-07(키즈 생애첫폰)은 추가지원금 ' + fmtNum(r7.need) + '원 이상 입력해야 인정됩니다 (지금 ' + fmtNum(extraD) + '원).');
         } else {
           push(d7, r7, d7.seg, '010', 'MBA-07 키즈 생애첫폰',
-            '키즈28·38 · 010 · 추가지원금 ' + fmtNum(extraD) + '원 · ' + r7.name);
+            '키즈28·38 · 010 · 24개월 · 추가지원금 ' + fmtNum(extraD) + '원 · ' + r7.name);
           mba7paid = true;
         }
       }
@@ -12231,7 +12459,7 @@
       // MRA-04 소매 활력 (12월 번호) ← 11월 MRA-03
       var d4 = polDec('DMRA04');
       if (mba7paid) {
-        res.notes.push('MBA-07 지급 회선이라 MRA-04(소매 활력)·MWA-05-01(모뎀 시장대응)은 지급되지 않습니다.');
+        res.notes.push('MBA-07 지급 회선이라 소매 활력·MWA-05-01(도매 시장대응)은 지급되지 않습니다 (12월 표 3항).');
       } else {
         var r4d = polSegRowFor(d4, rec.기종, conds, plan);
         if (r4d) push(d4, r4d, r4d.seg, typeKey, 'MRA-04 소매 활력', r4d.seg + ' 이상 · ' + typeKey + ' · ' + r4d.name);
@@ -12505,6 +12733,15 @@
             for (var t2 = 0; t2 < pol.types.length; t2++) html += polInputHtml(pol, row, pol.segs[k], pol.types[t2]);
           }
           html += '</tr>';
+        }
+      } else if (pol.shape === 'dev2') {
+        /* v111 — MBA-03-01 2nd Device 연계 : 모델마다 ①삼성 / ②Apple 한 칸만 값이 있다 */
+        html += '<thead><tr><th style="min-width:88px">구분</th><th style="min-width:168px">기종</th><th>①삼성</th><th>②Apple</th></tr></thead><tbody>';
+        for (j = 0; j < pol.rows.length; j++) {
+          var rd2 = pol.rows[j];
+          html += '<tr><td class="pd-seg" style="color:#475569">' + esc(rd2.group || '') + '</td>' +
+            '<td class="pd-dev">' + esc(rd2.name) + '</td>' +
+            polInputHtml(pol, rd2, '', '삼성') + polInputHtml(pol, rd2, '', 'Apple') + '</tr>';
         }
       } else if (pol.shape === 'need') {
         /* v86 — MBA-09 : 모델마다 '추가지원금 몇 원 이상'이 다르다 */
