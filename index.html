@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0284c7">
 <meta name="color-scheme" content="light">
-<meta name="app-version" content="v109-g1">
+<meta name="app-version" content="v110-g1">
 <meta name="description" content="KT 텔나라네트웍 괴산점 개통 관리 장부 — 일일 개통 등록, 리베이트 집계, 엑셀 내보내기">
 <title>KT 텔나라네트웍 괴산점 · 개통 관리 장부</title>
 
@@ -3158,7 +3158,7 @@
       <p class="sb-hint" id="sbHint" hidden>← 표를 좌우로 넘기면 중고MNP·신규단가 · 리베이트 · 추지 · 중고폰 · 페이백 · 순마진 · 포인트까지 보입니다</p>
     </div>
 
-    <!-- v109-g1 — 관리자 전용: 이번 달 직원별 인센티브 (4지표 · 무선 10~50건 10~30% · 유선 5P당 5만원 · 지표는 직원만 적용) -->
+    <!-- v110-g1 — 관리자 전용: 이번 달 직원별 인센티브 (4지표 · 무선 10~50건 10~30% · 유선 5P당 5만원 · 지표는 직원만 적용) -->
     <div class="sum-inc admin-only" id="incBoard" hidden>
       <div class="sb-head">
         <span class="sb-title">🎯 인센티브 <span class="tag" id="incMonthLabel">—</span></span>
@@ -3166,7 +3166,7 @@
         <button type="button" class="btn btn-ghost sm inc-open" id="incOpenBtn">자세히</button>
       </div>
       <div class="inc-list" id="incList"></div>
-      <p class="inc-foot" id="incFoot">110K 95% · 제휴카드 4건 · 보험 60% · 캐치콜 90% — 4개를 다 넘기면 100%, 못 넘긴 지표 <b>1개마다 10%씩 차감</b>합니다. 지표 평가·차감은 <b>직원만</b> 적용하고 <b>사장님은 제외(100% 지급)</b>합니다.</p>
+      <p class="inc-foot" id="incFoot">110K 95% · 제휴카드 4건 · 보험 60% · 필수팩L 90% — 4개를 다 넘기면 100%, 못 넘긴 지표 <b>1개마다 10%씩 차감</b>합니다. 지표 평가·차감은 <b>직원만</b> 적용하고 <b>사장님은 제외(100% 지급)</b>합니다.</p>
     </div>
 
     <div class="chips sum-chips" id="kpiBreakdown"></div>
@@ -4085,7 +4085,7 @@
       </div>
       <div class="inc-cards" id="incCards"></div>
       <div class="inc-warn" id="incRuleBox">
-        <b>4지표</b> — ① 110K 이상 유치 <b>95%</b> ② 제휴카드 <b>4건</b> ③ 단말보험 <b>60%</b> ④ 캐치콜플러스 <b>90%</b><br>
+        <b>4지표</b> — ① 110K 이상 유치 <b>95%</b> ② 제휴카드 <b>4건</b> ③ 단말보험 <b>60%</b> ④ 필수팩L <b>90%</b><br>
         · <b>지표 평가·차감은 직원만</b> — 사장님(방지유)은 지표에서 제외하고 <b>100% 지급</b><br>
         · <b>4개 다 넘기면 100%</b> — 못 넘긴 지표 <b>1개마다 10%씩 차감</b>(최대 40%)한 금액을 지급<br>
         · <b>무선</b> = 무선 개통 10건 10% · 20건 15% · 30건 20% · 40건 25% · 50건 30%를 무선 <b>순마진</b>에 적용<br>
@@ -4100,7 +4100,7 @@
               <th>인센티브<small>지급 합계</small></th>
               <th>110K<small>95%↑</small></th>
               <th>보험<small>60%↑</small></th>
-              <th>캐치콜<small>90%↑</small></th>
+              <th>필수팩L<small>90%↑</small></th>
               <th>카드<small>4건↑</small></th>
               <th>무선<small>건 · 지급률</small></th>
               <th>무선 지급<small>순마진×%</small></th>
@@ -16458,10 +16458,10 @@
 
   /* =========================================================
      v108-g1 — 🎯 인센티브 (관리자 전용) · 괴산점 실제 기준
-     v109-g1 — 4지표 평가·차감은 직원만. 사장님(방지유 · BOSSES)은 지표에서 제외하고 100% 지급
+     v110-g1 — 4지표 평가·차감은 직원만. 사장님(방지유 · BOSSES)은 지표에서 제외하고 100% 지급
      ---------------------------------------------------------
      사장님이 2026-12-02 에 주신 「괴산점 실제 인센티브 기준」으로 직원별로 자동 계산한다.
-     · 4지표 : 110K 이상 95% · 제휴카드 4건 · 단말보험 60% · 캐치콜플러스 90%
+     · 4지표 : 110K 이상 95% · 제휴카드 4건 · 단말보험 60% · 필수팩L 90%
                4개 다 넘기면 100%, 못 넘긴 지표 1개마다 10%씩 차감 (최대 40%)
      · 무선   : 무선 개통 10/20/30/40/50건 → 10/15/20/25/30% (무선 순마진 기준)
      · 유선   : 유선 포인트 5P당 50,000원
@@ -16471,12 +16471,12 @@
      · 직원 모드에서는 .admin-only 로 통째로 숨고, 계산 결과도 DOM 에 넣지 않는다
      ========================================================= */
   var INC_RULE = {
-    k110: 95, ins: 60, catch: 90, card: 4,
+    k110: 95, ins: 60, ess: 90, card: 4,
     tiers: [[50, 30], [40, 25], [30, 20], [20, 15], [10, 10]],
     wiredPerP: 5, wiredWon: 50000,
     missDeduct: 10
   };
-  var INC_CATCH_RE = /캐치콜/;
+  var INC_ESS_RE = /필수팩\s*L?/i;      // v110-g1 — 4지표 ④ 필수팩L 90% (캐치콜플러스 90% 에서 교체)
   var INC_SENIOR_RE = /시니어/;
   /* v109-g1 — 지표 평가·차감에서 빼는 이름(사장님). 명부와 상관없이 이름으로 판단한다 */
   var BOSSES = OWNER_NAMES.slice();
@@ -16504,7 +16504,7 @@
     function slot(name) {
       var n = String(name == null ? '' : name).replace(/\s+/g, ' ').trim() || '미지정';
       if (!map[n]) {
-        map[n] = { name: n, w: 0, base: 0, k110: 0, ins: 0, catch: 0,
+        map[n] = { name: n, w: 0, base: 0, k110: 0, ins: 0, ess: 0,
           cards: 0, rebW: 0, netW: 0, rebL: 0, lReb: 0, lSpend: 0, lOver: false, pW: 0, pL: 0, used: 0, n: 0 };
         order.push(n);
       }
@@ -16554,18 +16554,18 @@
           var plan = Math.max(planMonthly(r.요금제), kidsPlanLine(r));
           if (plan >= 110000) o.k110++;
           if (isInsured(r.단말보험)) o.ins++;
-          if (INC_CATCH_RE.test(addon)) o.catch++;
+          if (INC_ESS_RE.test(addon)) o.ess++;
         }
       }
       var ps = pointSplit(r);
       o.pW += ps.w; o.pL += ps.l;
     }
 
-    var rows = [], tot = { w: 0, base: 0, k110: 0, ins: 0, catch: 0, cards: 0,
+    var rows = [], tot = { w: 0, base: 0, k110: 0, ins: 0, ess: 0, cards: 0,
       rebW: 0, netW: 0, rebL: 0, pW: 0, pL: 0, used: 0, wPay: 0, lPay: 0, grossPay: 0, pay: 0, cut: 0,
       n: 0, ok: 0, lOver: 0,
       /* v109-g1 — 지표 평가 대상(직원)만 따로 합산 — 매장 합계의 지표 칸은 이 값으로 보여 준다 */
-      emp: { w: 0, base: 0, k110: 0, ins: 0, catch: 0, cards: 0, pW: 0, pL: 0,
+      emp: { w: 0, base: 0, k110: 0, ins: 0, ess: 0, cards: 0, pW: 0, pL: 0,
         wPay: 0, lPay: 0, grossPay: 0, pay: 0, cut: 0, n: 0, ok: 0 } };
     for (i = 0; i < order.length; i++) {
       var q = map[order[i]];
@@ -16580,11 +16580,11 @@
       var lPay = lOver ? 0 : lRaw;
       var m110 = incMet(q.k110, q.base, INC_RULE.k110);
       var mIns = incMet(q.ins, q.base, INC_RULE.ins);
-      var mCatch = incMet(q.catch, q.base, INC_RULE.catch);
+      var mEss = incMet(q.ess, q.base, INC_RULE.ess);
       var mCard = q.cards >= INC_RULE.card;
-      var metN = (m110 ? 1 : 0) + (mIns ? 1 : 0) + (mCatch ? 1 : 0) + (mCard ? 1 : 0);
+      var metN = (m110 ? 1 : 0) + (mIns ? 1 : 0) + (mEss ? 1 : 0) + (mCard ? 1 : 0);
       var missed = 4 - metN;
-      /* v109-g1 — 4지표 평가·차감은 직원만. 사장님(BOSSES)은 지표에서 빠지고 100% 지급 */
+      /* v110-g1 — 4지표 평가·차감은 직원만. 사장님(BOSSES)은 지표에서 빠지고 100% 지급 */
       var isBoss = incIsBoss(q.name);
       var deductPct = isBoss ? 0 : missed * INC_RULE.missDeduct;   // 못 넘긴 지표 1개당 10% 차감 (직원)
       var grossPay = wPay + lPay;
@@ -16595,18 +16595,18 @@
       if (!grossPay) why.push('무선·유선 인센티브 없음 (무선 ' + q.w + '건 · 유선 ' + pText(q.pL) + ')');
       var row = {
         name: q.name, n: q.n, w: q.w, base: q.base, k110: q.k110, ins: q.ins,
-        catch: q.catch, cards: q.cards, rebW: q.rebW, netW: Math.round(q.netW), rebL: q.rebL,
+        ess: q.ess, cards: q.cards, rebW: q.rebW, netW: Math.round(q.netW), rebL: q.rebL,
         lReb: q.lReb, used: q.used, lSpend: q.lSpend,
         pW: Math.round(q.pW * 10) / 10, pL: Math.round(q.pL * 10) / 10,
         pct: pct, wPay: wPay, lRaw: lRaw, lPay: lPay, pUnits: pUnits, lOver: lOver,
-        met: { k110: m110, ins: mIns, catch: mCatch, card: mCard }, metN: metN,
+        met: { k110: m110, ins: mIns, ess: mEss, card: mCard }, metN: metN,
         missed: missed, deductPct: deductPct, boss: isBoss, kpiExempt: isBoss,
         grossPay: grossPay, cut: cut,
         ok: pay > 0, hold: false, why: why, pay: pay, guess: grossPay
       };
       rows.push(row);
       tot.w += row.w; tot.base += row.base; tot.k110 += row.k110;
-      tot.ins += row.ins; tot.catch += row.catch; tot.cards += row.cards;
+      tot.ins += row.ins; tot.ess += row.ess; tot.cards += row.cards;
       tot.rebW += row.rebW; tot.netW += row.netW; tot.rebL += row.rebL; tot.pW += row.pW; tot.pL += row.pL; tot.used += row.used;
       tot.wPay += row.wPay; tot.lPay += row.lPay; tot.grossPay += row.grossPay;
       tot.pay += row.pay; tot.cut += row.cut; tot.n += row.n;
@@ -16615,7 +16615,7 @@
       if (!row.boss) {
         var e = tot.emp;
         e.w += row.w; e.base += row.base; e.k110 += row.k110;
-        e.ins += row.ins; e.catch += row.catch; e.cards += row.cards;
+        e.ins += row.ins; e.ess += row.ess; e.cards += row.cards;
         e.pW += row.pW; e.pL += row.pL; e.wPay += row.wPay; e.lPay += row.lPay;
         e.grossPay += row.grossPay; e.pay += row.pay; e.cut += row.cut;
         e.n += row.n; e.ok += row.ok ? 1 : 0;
@@ -16629,7 +16629,7 @@
     /* 매장 지표 요약은 지표 적용 대상(직원) 기준 — 사장님은 지표에서 제외 */
     tot.metN = (incMet(tot.emp.k110, tot.emp.base, INC_RULE.k110) ? 1 : 0)
       + (incMet(tot.emp.ins, tot.emp.base, INC_RULE.ins) ? 1 : 0)
-      + (incMet(tot.emp.catch, tot.emp.base, INC_RULE.catch) ? 1 : 0)
+      + (incMet(tot.emp.ess, tot.emp.base, INC_RULE.ess) ? 1 : 0)
       + (tot.emp.cards >= INC_RULE.card ? 1 : 0);
     tot.empMetN = tot.metN;
     return { month: month, rows: rows, tot: tot };
@@ -16730,7 +16730,7 @@
           '<span class="inc-sub">무선 ' + fmtNum(q.wPay) + ' + 유선 ' + fmtNum(q.lPay) + '</span></td>' +
         '<td>' + rateCell(q.k110, q.base, INC_RULE.k110, q.met.k110, boss) + '</td>' +
         '<td>' + rateCell(q.ins, q.base, INC_RULE.ins, q.met.ins, boss) + '</td>' +
-        '<td>' + rateCell(q.catch, q.base, INC_RULE.catch, q.met.catch, boss) + '</td>' +
+        '<td>' + rateCell(q.ess, q.base, INC_RULE.ess, q.met.ess, boss) + '</td>' +
         '<td><b class="' + (boss ? 'inc-dim' : (q.met.card ? 'inc-ok' : 'inc-ng')) + '">' + fmtNum(q.cards) + '건</b>' +
           '<span class="inc-sub">' + (boss ? '지표 제외' : '4건↑' + (q.met.card ? ' ✓' : '')) + '</span></td>' +
         '<td>' + fmtNum(q.w) + '건<span class="inc-sub">' + (q.pct ? q.pct + '%' : '10건 미만') + '</span></td>' +
@@ -16754,7 +16754,7 @@
         '<td><b class="inc-pay">' + fmtNum(tot.pay) + '원</b><span class="inc-gate">지급 ' + fmtNum(tot.ok) + '명 · 사장님 제외 지표</span></td>' +
         '<td>' + rateCell(tot.emp.k110, tot.emp.base, INC_RULE.k110, incMet(tot.emp.k110, tot.emp.base, INC_RULE.k110), false, true) + '</td>' +
         '<td>' + rateCell(tot.emp.ins, tot.emp.base, INC_RULE.ins, incMet(tot.emp.ins, tot.emp.base, INC_RULE.ins), false, true) + '</td>' +
-        '<td>' + rateCell(tot.emp.catch, tot.emp.base, INC_RULE.catch, incMet(tot.emp.catch, tot.emp.base, INC_RULE.catch), false, true) + '</td>' +
+        '<td>' + rateCell(tot.emp.ess, tot.emp.base, INC_RULE.ess, incMet(tot.emp.ess, tot.emp.base, INC_RULE.ess), false, true) + '</td>' +
         '<td>' + fmtNum(tot.emp.cards) + '건<span class="inc-sub">직원 기준</span></td>' +
         '<td>' + fmtNum(tot.w) + '건</td>' +
         '<td>' + moneyCell(tot.wPay) + '<span class="inc-sub">순마진 ' + fmtNum(tot.netW) + '</span></td>' +
@@ -16984,7 +16984,7 @@
     for (i = 0; i < PAY_STAFF.length; i++) {
       var nm = PAY_STAFF[i];
       if (seen[nm]) continue;
-      var zero = { name: nm, w: 0, base: 0, k110: 0, ins: 0, catch: 0, cards: 0,
+      var zero = { name: nm, w: 0, base: 0, k110: 0, ins: 0, ess: 0, cards: 0,
         rebW: 0, netW: 0, rebL: 0, pW: 0, pL: 0, used: 0, pct: 0, wPay: 0, lPay: 0, pay: 0, pUnits: 0,
         lOver: false, met: {}, metN: 0, missed: 4, deductPct: 40, grossPay: 0, cut: 0,
         ok: false, hold: false, why: ['이 달 기록 없음'], guess: 0 };
@@ -17196,7 +17196,7 @@
       [q.mgr ? (q.mgrLabel || '상여금') : '판매수당', q.mgr ? '매장 MRA 합산 조건 ' + q.mgrRate + '% — MRA-00-01 표(무선 ' + q.mgrPw + 'P × 유선 ' + (q.mgrPl + q.mgrGoesan) + 'P) ' + fmtNum(q.mgrBase) + '원 × ' + q.mgrRate + '%'
         : '무선 순마진 ' + fmtNum(q.inc.netW) + ' × ' + (q.inc.pct || 0) + '% = ' + fmtNum(q.wPay) + '원 (무선 ' + q.inc.w + '건)'],
       ['환수금액', q.clawback ? String(q.clawback) : '-'],
-      ['실력지표', q.mgr ? '— (매장 MRA 합산 5% 조건)' : '4지표 110K 95% · 제휴카드 4건 · 보험 60% · 캐치콜 90% — 이번 달 ' + q.inc.metN + '/4'
+      ['실력지표', q.mgr ? '— (매장 MRA 합산 5% 조건)' : '4지표 110K 95% · 제휴카드 4건 · 보험 60% · 필수팩L 90% — 이번 달 ' + q.inc.metN + '/4'
         + (q.inc.metN >= 4 ? ' (100%)' : ' · ' + q.inc.missed + '개 미달 −' + q.inc.deductPct + '% 차감')],
       ['유선 성과급', '유선 5P당 50,000 (약정갱신·순신규 건 리베이트 초과시 미지급) — 유선 ' + q.inc.pL + 'P · ' + fmtNum(q.lPay) + '원'
         + (q.inc.lOver ? ' · 리베이트 초과로 미지급' : '')],
@@ -17269,7 +17269,7 @@
         ? '무선 ' + q.mgrPw + 'P × 유선 ' + (q.mgrPl + q.mgrGoesan) + 'P (우리 ' + q.mgrPl + 'P + 추가 ' + q.mgrGoesan + 'P) — VAT 포함'
         : '매장 MRA 5% 조건인 직원에게만 적용'],
       ['4지표 달성', q.inc.metN + '/4', '110K ' + q.inc.k110 + '/' + q.inc.base
-        + ' · 보험 ' + q.inc.ins + '/' + q.inc.base + ' · 캐치콜 ' + q.inc.catch + '/' + q.inc.base + ' · 카드 ' + q.inc.cards + '건'],
+        + ' · 보험 ' + q.inc.ins + '/' + q.inc.base + ' · 필수팩L ' + q.inc.ess + '/' + q.inc.base + ' · 카드 ' + q.inc.cards + '건'],
       [],
       ['기본급', q.base, '급여파일 관리에서 수정'],
       ['기타수당', q.etcPay, ''],
