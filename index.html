@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0284c7">
 <meta name="color-scheme" content="light">
-<meta name="app-version" content="v111-g1">
+<meta name="app-version" content="v112-g1">
 <meta name="description" content="KT 텔나라네트웍 괴산점 개통 관리 장부 — 일일 개통 등록, 리베이트 집계, 엑셀 내보내기">
 <title>KT 텔나라네트웍 괴산점 · 개통 관리 장부</title>
 
@@ -882,6 +882,11 @@
   .combo-chips .pchip.on[data-used-combo="결합"]{
     background:linear-gradient(180deg,#3B82F6 0%,#2563EB 100%);border-color:#1D4ED8;color:#fff;
     box-shadow:0 2px 8px rgba(37,99,235,.28);
+  }
+  /* v112 — 무무결합(외국인 친구사이 포함)은 결합과 색을 달리해 바로 보이게 */
+  .combo-chips .pchip.on[data-used-combo="무무결합"]{
+    background:linear-gradient(180deg,#8B5CF6 0%,#7C3AED 100%);border-color:#6D28D9;color:#fff;
+    box-shadow:0 2px 8px rgba(124,58,237,.28);
   }
   .combo-chips .pchip.on .mc{opacity:.95}
   .combo-chips .pchip:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(240,140,0,.3)}
@@ -2301,6 +2306,7 @@
   .combo-chips .pchip{border-color:#E0BE79;background:#FFFBEF;color:#7A4A00}
   .combo-chips .pchip.on[data-used-combo="단독"]{background:#0F172A;border-color:#0F172A;color:#fff}
   .combo-chips .pchip.on[data-used-combo="결합"]{background:#2563EB;border-color:#1D4ED8;color:#fff}
+  .combo-chips .pchip.on[data-used-combo="무무결합"]{background:#7C3AED;border-color:#6D28D9;color:#fff}
   .onestop-chips .pchip{background:#F0FBF4;border-color:#9FD9B4;color:#0B6B3A}
   .onestop-chips .pchip.on{background:#0B7A43;border-color:#0B6B3A;color:#fff}
   .addon-chip.on{background:#1D4ED8;border-color:#1E40AF;color:#fff}
@@ -3449,7 +3455,9 @@
             <button type="button" class="pchip" data-used-combo="단독" aria-pressed="false"
                     title="결합 없는 단독 개통으로 저장합니다">단독(미결합)</button>
             <button type="button" class="pchip" data-used-combo="결합" aria-pressed="false"
-                    title="결합 조건으로 저장합니다 — 시트에는 메모 [중고결합] 으로 나갑니다">결합 적용</button>
+                    title="인터넷 포함 결합입니다 — 시트에는 메모 [중고결합] 으로 나갑니다">결합(인터넷 포함)</button>
+            <button type="button" class="pchip" data-used-combo="무무결합" aria-pressed="false"
+                    title="무무결합(외국인 친구사이 포함) — 시트에는 메모 [중고결합] [무무결합] 으로 나갑니다 · 12/16~ 결합 금액이 더 낮습니다">무무결합</button>
           </div>
           <span class="hint" id="usedComboHint">번호이동·신규가입·중고 개통은 결합 여부를 골라야 저장됩니다.</span>
         </div>
@@ -5028,11 +5036,15 @@
     { key: '중고신규', label: '중고신규', hint: '010 자급제·중고 (G2982)' },
     { key: '중고MNP', label: '중고 MNP', hint: '중고 번호이동' },
     { key: '중고결합', label: '중고 결합', hint: 'MBA-02-02 결합' },
+    /* v112 — 12월 16일 표부터 MBA-02-02·MBA-05 결합 금액이 「인터넷 포함 결합」과
+       「무무결합(외국인 친구사이 포함)」으로 나뉜다. 결합 여부 칩에서 고른 값이 이 표기로 남는다 */
+    { key: '무무결합', label: '무무결합', hint: '무무결합(외국인 친구사이 포함) — 결합 금액이 인터넷 포함 결합보다 낮다' },
     { key: '장기기변', label: '장기고객 기변(24개월↑)', hint: 'MRA-04' },
     { key: '512G', label: '512G', hint: 'MRA-02 용량 구분' }
   ];
   var COND_MARK = {
     '중고신규': '[중고신규]', '중고MNP': '[중고MNP]', '중고결합': '[중고결합]',
+    '무무결합': '[무무결합]',
     '장기기변': '[장기기변]', '512G': '[512G]'
   };
   // v27 — 중고 결합 여부 칩이 켜고 끄는 특수조건 키 (MBA-02-02 결합 수수료)
@@ -11317,6 +11329,9 @@
   var MBA11_UNTIL = '2026-12-10';         // MBA-11 키즈폰 신모델 — 12월 10일까지 개통분만
   /* v111 — MBA-03-01 2nd Device(워치·패드) 연계 정책은 12월 12일 개통분부터다 (사장님 2026-12-15 사진) */
   var MBA0301_FROM = '2026-12-12';
+  /* v112 — 12월 16일 개통분부터 MBA-02-01 · MBA-02-02 · MBA-05 표가 바뀠다 (사장님 2026-12-16 사진 2장)
+     · 12/1~12/15 개통분은 DMBA02 · DMBA0202 · DMBA05 그대로, 12/16~ 개통분은 DMBA02_1216 · DMBA0202_1216 · DMBA05_1216 */
+  var POLICY_DEC16_FROM = '2026-12-16';
 
   function polCloneRow(r) {
     var c = { name: r.name, match: (r.match || []).slice(), seg: r.seg, need: r.need, cap: r.cap, flag: r.flag };
@@ -11384,19 +11399,57 @@
         p4.rows.splice(s25fe61 + 1, 0, { name: '갤럭시 S25 FE', match: M.s25fe, seg: '61K', v: [100, 120, 50] });
       }
       list.push(p4);
-      /* ⑥ MBA-02-01 SIMple 후불 — 010 열 인상 (MNP 열은 그대로) */
+      /* ⑥ MBA-02-01 SIMple 후불 — 010 열 인상 (MNP 열은 그대로) · 12/1~12/15 개통분에 쓴다
+             (12/16 개통분부터는 아래 ⑮ DMBA02_1216 표) */
       var p02 = polClone(src.MBA02, 'DMBA02', 'MBA-02-01', 'MBA-02-01 SIMple 후불',
-        '중고신규·중고MNP + 요금할인(선약)만 · 181일 유지 · 무약정은 건당 30K 별도(표 미적용)');
+        '12/1~12/15 개통분 · 중고신규·중고MNP + 요금할인(선약)만 · 181일 유지 · 무약정은 건당 30K 별도(표 미적용) · 12/16 개통분부터는 120K·110K 구간이 생긴 새 표로 계산');
       p02.rows[0].v = { '90K': [350, 300], '69K': [300, 250], '61K': [250, 200], '55K': [250, 150], '37K': [180, 50] };
       list.push(p02);
-      /* ⑦ MBA-02-02 SIMple 후불 결합 — 69K·37K 각 150 */
+      /* ⑦ MBA-02-02 SIMple 후불 결합 — 69K·37K 각 150 · 12/1~12/15 개통분에 쓴다
+             (12/16 개통분부터는 아래 ⑯ DMBA0202_1216 표 — 인터넷 포함 결합 / 무무결합으로 나뉜다) */
       list.push(polClone(src.MBA0202, 'DMBA0202', 'MBA-02-02', 'MBA-02-02 SIMple 후불 결합 활성화',
-        '중고 결합 시 추가 · 개통일 포함 365일 유지 · 69K·37K 각 150'));
+        '12/1~12/15 개통분 · 중고 결합 시 추가 · 개통일 포함 365일 유지 · 69K·37K 각 150'));
       /* ⑧ MBA-04-01 추가지원금 전산 등록 활성화 — 12월은 적용하지 않는다 (사장님 확정 2026-12-01)
              · 11월(11/27~11/30) 개통분은 POLICY_DEFAULT 의 MBA-04-01 그대로 계산한다 */
-      /* ⑨ MBA-05 010 결합 활성화 — 270일 유지 · 69K 150 / 37K 100 */
+      /* ⑨ MBA-05 010 결합 활성화 — 270일 유지 · 69K 150 / 37K 100 · 12/1~12/15 개통분에 쓴다
+             (12/16 개통분부터는 아래 ⑰ DMBA05_1216 표) */
       list.push(polClone(src.MBA05, 'DMBA05', 'MBA-05', 'MBA-05 010 결합 활성화',
-        '010 신규 + 결합 · 270일 유지 · 69K 150 / 37K 100'));
+        '12/1~12/15 개통분 · 010 신규 + 결합 · 270일 유지 · 69K 150 / 37K 100'));
+      /* =================================================================
+         ⑮⑯⑰ v112 — 12월 16일 개통~ 정책 (사장님이 2026-12-16 10:19 에 보내 주신 정책지 사진 2장)
+         ---------------------------------------------------------------------
+         · MBA-02-01 SIMple 후불 : 120K(010 400 / MNP 350) · 110K(380 / 330) 두 구간이
+           **파란 글씨로 새로 생겼다**. 90K 이하 칸은 12/1~ 표와 같다
+           (90K 350/300 · 69K 300/250 · 61K 250/200 · 55K 250/150 · 37K 180/50).
+         · MBA-02-02 SIMple 후불 결합 : 69K·37K 모두 「인터넷 포함 결합」 150 /
+           「무무결합(외국인 친구사이 포함)」 150→100 (파란 글씨로 인하).
+         · MBA-05 010 결합 : 「인터넷 포함 결합」 69K 150 · 37K 100 /
+           「무무결합(외국인 친구사이 포함)」 69K 150→100 · 37K 100.
+         · 세 표 모두 **12월 16일 개통분부터**다. 12월 1일~12월 15일 개통분은 위의
+           DMBA02 · DMBA0202 · DMBA05 표 그대로 계산한다.
+         · 표 id 를 따로 두는 이유는 위 v103 과 같다 — 관리자가 12/1~ 표에 고쳐 둔 값이
+           12/16~ 표에 엉뚱하게 걸리지 않는다(열쇠가 '표 id|행 번호|구간|유형').
+         ================================================================= */
+      var p02b = polClone(src.MBA02, 'DMBA02_1216', 'MBA-02-01', 'MBA-02-01 SIMple 후불 (12/16~)',
+        '12/16 개통~ · 중고신규·중고MNP + 요금할인(선약)만 · 181일 유지 · 120K 400/350 · 110K 380/330 신설(파란 글씨) · 12·24개월 약정 판매 건에 표 적용 · 무약정은 건당 30K 별도(표 미적용)');
+      p02b.segs = ['120K', '110K', '90K', '69K', '61K', '55K', '37K'];
+      p02b.rows[0].v = { '120K': [400, 350], '110K': [380, 330], '90K': [350, 300],
+        '69K': [300, 250], '61K': [250, 200], '55K': [250, 150], '37K': [180, 50] };
+      list.push(p02b);
+      list.push({ id: 'DMBA0202_1216', code: 'MBA-02-02', name: 'MBA-02-02 SIMple 후불 결합 활성화 (12/16~)',
+        period: '12/16~', shape: 'grid', segs: ['69K', '37K'], types: ['결합'],
+        note: '결합 12/16 개통~ · 중고 결합 시 추가 · 개통일 포함 365일 유지 · 인터넷 포함 결합 69K·37K 각 150 / 무무결합(외국인 친구사이 포함) 69K·37K 각 100(150→100 인하)',
+        rows: [
+          gRow('인터넷 포함 결합', [''], { '69K': [150], '37K': [150] }),
+          gRow('무무결합(외국인 친구사이 포함)', [''], { '69K': [100], '37K': [100] })
+        ] });
+      list.push({ id: 'DMBA05_1216', code: 'MBA-05', name: 'MBA-05 010 결합 활성화 (12/16~)',
+        period: '12/16~', shape: 'grid', segs: ['69K', '37K'], types: ['010'],
+        note: '결합 12/16 개통~ · 010 신규 + 결합 · 24개월 약정 · 270일 유지 · 인터넷 포함 결합 69K 150 / 37K 100 · 무무결합(외국인 친구사이 포함) 69K 150→100 / 37K 100',
+        rows: [
+          gRow('인터넷 포함 결합', [''], { '69K': [150], '37K': [100] }),
+          gRow('무무결합(외국인 친구사이 포함)', [''], { '69K': [100], '37K': [100] })
+        ] });
       /* ⑩ MBA-06 프리미엄 모델 판매활성화 (12월 번호) ← 11월 MBA-08 */
       list.push(polClone(src.MBA08, 'DMBA06', 'MBA-06', 'MBA-06 프리미엄 모델 판매 활성화',
         '110K 이상 · MNP·기기변경만(010 미지급) · 단말할인·요금할인 무관 · 256G/512G 동일'));
@@ -11504,6 +11557,25 @@
     var list = POLICY_DEC.rebate, i;
     for (i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return null;
+  }
+
+  /* v112 — 12월 표 안에서 개통일로 표를 골라 준다 (12/16~ 표가 없는 정책은 12/1~ 표 그대로) */
+  function polDecByDate(id12, id16, iso) {
+    var want = (iso && String(iso) >= POLICY_DEC16_FROM) ? id16 : id12;
+    return polDec(want) || polDec(id12) || polDec(id16);
+  }
+
+  /* v112 — 결합 표의 행 고르기
+     · 12/16~ 표에는 「인터넷 포함 결합」과「무무결합(외국인 친구사이 포함)」두 줄이 있다
+     · 특수조건에 '무무결합' 이 있으면 무무결합 행, 없으면 인터넷 포함 결합 행(기본)
+     · 12/1~11월 표처럼 한 줄짜리 표는 그 행 그대로 */
+  function polComboRowFor(pol, conds) {
+    var rows = (pol && pol.rows) || [], list = conds || [], i;
+    if (list.indexOf('무무결합') >= 0) {
+      for (i = 0; i < rows.length; i++) if (/^무무결합/.test(String(rows[i].name || ''))) return rows[i];
+    }
+    for (i = 0; i < rows.length; i++) if (/^인터넷\s*포함/.test(String(rows[i].name || ''))) return rows[i];
+    return rows[0] || null;
   }
 
   var policyOverrides = {};
@@ -12396,15 +12468,22 @@
       if (disc !== '요금할인') {
         res.notes.push('중고 개통은 요금할인(선약)으로 개통해야 MBA-02 후불 정책이 인정됩니다.');
       } else {
-        var mba = isDec ? polDec('DMBA02') : polById('MBA02');
-        var segKey = segFor(plan, mba.segs);
+        var mba = isDec ? polDecByDate('DMBA02', 'DMBA02_1216', iso) : polById('MBA02');
+        var segKey = mba ? segFor(plan, mba.segs) : '';
         var col = usedKey === '중고신규' ? '010' : 'MNP';
         if (segKey) {
           push(mba, mba.rows[0], segKey, col, 'MBA-02-01 SIMple 후불', segKey + ' 이상 · ' + col);
           if (conds.indexOf('중고결합') >= 0) {
-            var mb2 = isDec ? polDec('DMBA0202') : polById('MBA0202');
-            var seg2 = segFor(plan, mb2.segs);
-            if (seg2) push(mb2, mb2.rows[0], seg2, '결합', 'MBA-02-02 SIMple 후불 결합', seg2 + ' 이상 · 결합');
+            var mb2 = isDec ? polDecByDate('DMBA0202', 'DMBA0202_1216', iso) : polById('MBA0202');
+            var seg2 = mb2 ? segFor(plan, mb2.segs) : '';
+            var row2 = polComboRowFor(mb2, conds);
+            if (seg2 && row2) push(mb2, row2, seg2, '결합', 'MBA-02-02 SIMple 후불 결합', seg2 + ' 이상 · ' + row2.name);
+            /* v112 — 12/16~ 결합 표는 인터넷 포함 결합과 무무결합 금액이 다르다 — 어느 기준으로 잡혔는지 남긴다 */
+            if (iso >= POLICY_DEC16_FROM) {
+              res.notes.push(conds.indexOf('무무결합') >= 0
+                ? 'MBA-02-02 결합(12/16~)은 무무결합(외국인 친구사이 포함) 기준입니다 — 69K·37K 각 100,000원.'
+                : 'MBA-02-02 결합(12/16~)은 인터넷 포함 결합 기준입니다 — 69K·37K 각 150,000원. 무무결합(외국인 친구사이 포함)이면 100,000원입니다.');
+            }
           }
         } else {
           res.notes.push('요금제가 37K 미만이라 MBA-02 정책 대상이 아닙니다.');
@@ -12472,11 +12551,17 @@
         else if (plan < segValue(d3.seg)) res.notes.push('MRA-03(ARPU UP)은 120K 이상 요금제에만 인정됩니다 (지금 ' + fmtNum(plan) + '원).');
         else push(d3, r3d, d3.seg, typeKey, 'MRA-03 ARPU UP', d3.seg + ' 이상 · ' + typeKey + ' · ' + r3d.name);
       }
-      // MBA-05 010 결합 활성화 — 010 신규 + 결합 (270일 유지)
+      // MBA-05 010 결합 활성화 — 010 신규 + 결합 (270일 유지) · 12/16~ 결합 표는 인터넷 포함 / 무무결합으로 나뉜다
       if (wtype === '신규가입' && conds.indexOf('중고결합') >= 0) {
-        var d5 = polDec('DMBA05');
-        var seg5d = segFor(plan, d5.segs);
-        if (seg5d) push(d5, d5.rows[0], seg5d, '010', 'MBA-05 010 결합', seg5d + ' 이상 · 010 · 결합');
+        var d5 = polDecByDate('DMBA05', 'DMBA05_1216', iso);
+        var seg5d = d5 ? segFor(plan, d5.segs) : '';
+        var row5d = polComboRowFor(d5, conds);
+        if (seg5d && row5d) push(d5, row5d, seg5d, '010', 'MBA-05 010 결합', seg5d + ' 이상 · 010 · ' + row5d.name);
+        if (iso >= POLICY_DEC16_FROM) {
+          res.notes.push(conds.indexOf('무무결합') >= 0
+            ? 'MBA-05 결합(12/16~)은 무무결합(외국인 친구사이 포함) 기준입니다 — 69K 100,000원 · 37K 100,000원.'
+            : 'MBA-05 결합(12/16~)은 인터넷 포함 결합 기준입니다 — 69K 150,000원 · 37K 100,000원. 무무결합(외국인 친구사이 포함)이면 69K 100,000원입니다.');
+        }
       }
       // MBA-06 프리미엄 모델 (12월 번호) ← 11월 MBA-08 — 110K · MNP·기변만
       var d6 = polDec('DMBA06');
@@ -13016,12 +13101,18 @@
     if (disc) html += '<span class="pbadge ' + (disc === '요금할인' ? 'd2' : 'd1') + '">' +
       (disc === '요금할인' ? '요금할인' : '단말할인') + '</span>';
     for (var i = 0; i < conds.length; i++) {
-      if (conds[i] !== USED_COMBO_KEY) { html += '<span class="pbadge c1">' + esc(conds[i]) + '</span>'; continue; }
+      if (conds[i] !== USED_COMBO_KEY) {
+        /* v112 — 무무결합은 결합 배지에 붙여 보여 준다(배지를 두 개 달면 헷갈린다) */
+        if (conds[i] === '무무결합') continue;
+        html += '<span class="pbadge c1">' + esc(conds[i]) + '</span>'; continue;
+      }
       // v31 — 중고 2종은 '중고결합', 일반 번호이동·신규가입은 '결합'(직원도 보는 배지 — 정책명은 쓰지 않는다)
       var w = typeSlots(r.개통유형 || '').w;
       var used = w === '중고신규' || w === '중고MNP';
-      html += '<span class="pbadge c2" title="' + (used ? '중고 결합 — 결합 조건으로 저장됨' : '결합 조건으로 저장됨') + '">' +
-        (used ? '중고결합' : '결합') + '</span>';
+      var mumu = conds.indexOf('무무결합') >= 0;
+      html += '<span class="pbadge c2" title="' + (mumu ? '무무결합(외국인 친구사이 포함) — 결합 조건으로 저장됨'
+        : (used ? '중고 결합 — 결합 조건으로 저장됨' : '결합 조건으로 저장됨')) + '">' +
+        (mumu ? '무무결합' : (used ? '중고결합' : '결합')) + '</span>';
     }
     return html + '</span>';
   }
@@ -13388,7 +13479,9 @@
   }
 
   /* ---------- 결합 여부 (v27 · v31) — 번호이동·신규가입·중고신규·중고MNP 를 골랐을 때 열리는 필수 선택 ----------
-     · 단독(미결합) / 결합 적용 2개 칩, 한쪽만 선택
+     · 단독(미결합) / 결합(인터넷 포함) / 무무결합 3개 칩, 한쪽만 선택
+     · v112 — 12/16~ 결합 표는 인터넷 포함 결합과 무무결합(외국인 친구사이 포함) 금액이 달라 칩을 하나 더 두었다
+       (무무결합은 '중고결합' + '무무결합' 두 조건으로 저장된다)
      · 결합 = 특수조건 '중고결합' (중고 2종이면 MBA-02-02 가 자동 합산, 일반 번호이동·신규가입은 금액 변화 없이 기록만)
      · 시트에는 메모 [중고결합] 표기로만 나간다(20컬럼 그대로)
      · v31 — 직원 화면에 정책명(MBA-02-02)·리베이트 문구는 보이지 않는다 */
@@ -13405,14 +13498,15 @@
     return w === '중고신규' || w === '중고MNP';
   }
 
-  // 고른 값 : '단독' | '결합' | '' (아직 안 고름)
+  // 고른 값 : '단독' | '결합'(인터넷 포함) | '무무결합' | '' (아직 안 골랐음)
   function usedComboPickValue() {
     var v = $('f_usedcombo') ? $('f_usedcombo').value : '';
-    return (v === '결합' || v === '단독') ? v : '';
+    return (v === '결합' || v === '단독' || v === '무무결합') ? v : '';
   }
 
   function usedComboOn() {
-    return usedComboPickValue() === '결합';
+    var v = usedComboPickValue();
+    return v === '결합' || v === '무무결합';
   }
 
   function paintUsedComboChips() {
@@ -13434,9 +13528,11 @@
     if (!h) return;
     var v = usedComboPickValue();
     var used = usedComboUsedType();
-    if (v === '결합') {
+    if (v === '결합' || v === '무무결합') {
       // 정책명·리베이트 문구는 직원도 보는 자리라 넣지 않는다 (관리자 정책 미리보기에만 남김)
-      h.innerHTML = '<b>결합 적용</b> — 결합 조건으로 저장됩니다(시트 메모 <b>[중고결합]</b>).'
+      h.innerHTML = (v === '무무결합'
+        ? '<b>무무결합</b> — 무무결합(외국인 친구사이 포함) 결합으로 저장됩니다(시트 메모 <b>[중고결합] [무무결합]</b>).'
+        : '<b>결합 적용(인터넷 포함)</b> — 결합 조건으로 저장됩니다(시트 메모 <b>[중고결합]</b>).')
         + (isAdmin() && used && normalizeDiscount($('f_discount') ? $('f_discount').value : '') !== '요금할인'
           ? ' <b class="uc-warn">요금할인(선약) 개통에만 결합 금액이 인정됩니다.</b>' : '');
     } else if (v === '단독') {
@@ -13446,16 +13542,16 @@
     }
   }
 
-  // v : '단독' | '결합' | '' — 결합일 때만 특수조건에 '중고결합' 을 넣고 뺀다
+  // v : '단독' | '결합'(인터넷 포함) | '무무결합' | '' — 결합일 때 '중고결합' 을, 무무결합일 때 '무무결합' 을 함께 넣는다
   function setUsedCombo(v) {
-    var val = (v === '결합') ? '결합' : (v === '단독') ? '단독' : '';
+    var val = (v === '결합' || v === '무무결합') ? v : (v === '단독') ? '단독' : '';
     var input = $('f_usedcombo');
     if (input) input.value = val;
-    var cur = condList($('f_cond') ? $('f_cond').value : '');
-    var at = cur.indexOf(USED_COMBO_KEY);
-    if (val === '결합' && at < 0) cur.push(USED_COMBO_KEY);
-    if (val !== '결합' && at >= 0) cur.splice(at, 1);
-    if ($('f_cond')) $('f_cond').value = condText(cur);
+    var cur = condList($('f_cond') ? $('f_cond').value : ''), keep = [], i;
+    for (i = 0; i < cur.length; i++) if (cur[i] !== USED_COMBO_KEY && cur[i] !== '무무결합') keep.push(cur[i]);
+    if (val === '결합' || val === '무무결합') keep.push(USED_COMBO_KEY);
+    if (val === '무무결합') keep.push('무무결합');
+    if ($('f_cond')) $('f_cond').value = condText(keep);
     paintUsedComboChips();
     refreshPolicy(true); updateFormRisk();
   }
@@ -18042,7 +18138,9 @@
         mRowOpt('중고폰금액', r.중고폰금액 ? fmtNum(r.중고폰금액) + '원' + usedDetailBadge(r.중고폰상세) : '') +
         // v27 · v31 — 결합 적용 건만 한 줄로 보인다 (정책명 없이)
         (condList(r.특수조건).indexOf(USED_COMBO_KEY) >= 0
-          ? mRow('결합 여부', '<span class="pbadge c2">결합 적용</span> <span class="muted">결합 조건으로 저장됨</span>') : '') +
+          ? mRow('결합 여부', '<span class="pbadge c2">' +
+            (condList(r.특수조건).indexOf('무무결합') >= 0 ? '무무결합' : '결합 적용') +
+            '</span> <span class="muted">결합 조건으로 저장됨</span>') : '') +
         (isAdmin() ? mRow('무선 리베이트', wirelessRebateView(r).manual ? fmtNum(r.무선리베이트) + '원'
           : (wirelessRebateView(r).auto ? '정책 ' + fmtNum(wirelessRebateView(r).auto) + '원 (자동)' : '')) : '') +
         (isAdmin() ? mRowOpt('유선 리베이트', r.유선리베이트 ? fmtNum(r.유선리베이트) + '원' : '') : '') +
@@ -20065,7 +20163,9 @@
     //   새 등록은 아무 것도 고르지 않은 채로 열려 한 번은 직접 고르게 한다.
     if ($('f_usedcombo')) {
       var hadCombo = condList($('f_cond').value).indexOf(USED_COMBO_KEY) >= 0;
-      $('f_usedcombo').value = hadCombo ? '결합' : (rec && usedComboTypeOn() ? '단독' : '');
+      var hadMumu = condList($('f_cond').value).indexOf('무무결합') >= 0;
+      /* v112 — 예전 기록에는 [무무결합] 이 없다 → '결합'(인터넷 포함) 으로 열린다 */
+      $('f_usedcombo').value = hadCombo ? (hadMumu ? '무무결합' : '결합') : (rec && usedComboTypeOn() ? '단독' : '');
     }
     if ($('pvYDum')) $('pvYDum').checked = false;
     $('f_model').value = r.기종 || '';
