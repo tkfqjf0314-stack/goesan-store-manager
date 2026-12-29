@@ -6,7 +6,9 @@ import android.content.ActivityNotFoundException;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -14,6 +16,7 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
+import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.Gravity;
@@ -52,6 +55,11 @@ import java.util.Locale;
  * <p>v2.1.3 — 새 주소(Cloudflare Pages)로 옮기고, 매장 비밀번호 게이트가 세우는
  * {@code ktgate} 쿠키(90일)를 WebView 가 그대로 받아 두도록 쿠키 저장을 확실히 한다.
  * 비밀번호는 첫 접속 때 한 번 직접 입력하며 앱 코드에는 넣지 않는다.</p>
+ *
+ * <p>v2.6.0-g1 (2026-12-29) — 칠금점 2.6.0 래퍼의 두 기능을 괴산점용으로 옮겼다.
+ * ① 사용자가 고른 폴더(SAF)에 저장 — {@code saveFileTo(name, mime, base64, "#pay")},
+ * {@code resetSaveFolder()}, {@code hasSaveFolder()} (동작은 아래 폴더 저장 절).
+ * ② 앱 안 업데이트 확인 — {@link UpdateChecker} 가 version.json 을 보고 새 버전을 알린다.</p>
  */
 public class MainActivity extends Activity {
 
@@ -59,8 +67,13 @@ public class MainActivity extends Activity {
     private static final String APP_HOST = "tkfqjf0314-stack.github.io";
     /** 깃허브 페이지 하위 경로 — 이 경로 안에서만 앱 안에서 연다. */
     private static final String APP_PATH = "/goesan-store-manager";
-    private static final String UA_SUFFIX = " KTGoesanLedgerApp/2.1.3";
+    private static final String UA_SUFFIX = " KTGoesanLedgerApp/2.6.0";
     private static final String BRIDGE_NAME = "KTChilgeumApp";
+    /** v2.6.0-g1 — 웹이 쓰는 새 이름. KTChilgeumApp 과 같은 AppBridge 를 가리킨다. */
+    private static final String GOESAN_BRIDGE_NAME = "KTGoesanApp";
+    /** v2.6.0-g1 — 앱 안 업데이트 확인이 읽는 주소(깃허브 페이지 루트) */
+    private static final String VERSION_JSON_URL =
+            "https://tkfqjf0314-stack.github.io/goesan-store-manager/version.json";
     /** v2 — 웹 장부가 관리자 모드에서만 캡처를 허용하도록 부르는 다리 */
     private static final String SECURE_BRIDGE_NAME = "KtSecure";
     /** v2.1 — 관리자 새 개통 알림 다리(웹 v82). 기존 KTChilgeumApp 에도 같은 함수가 있다. */
@@ -71,7 +84,13 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_WRITE_STORAGE = 1002;
     private static final int REQ_NOTIFICATIONS = 1003;
+    /** v2.6.0-g1 — 저장 폴더(SAF tree) 고르기 */
+    private static final int REQ_PICK_TREE = 1004;
     private static final long BACK_PRESS_WINDOW_MS = 2000L;
+    /** v2.6.0-g1 — 고른 저장 폴더 기억 (종류별 키는 "save_tree_key:pay" 처럼) */
+    private static final String PREFS = "kt_ledger_prefs";
+    private static final String PREF_KEY_TREE = "save_tree_key:";
+    private static final String PREF_TREE = "save_tree_uri";
 
     private WebView webView;
     private ProgressBar progressBar;
@@ -86,6 +105,33 @@ public class MainActivity extends Activity {
     private String pendingSaveName;
     private String pendingSaveMime;
     private byte[] pendingSaveBytes;
+
+    /* v2.6.0-g1 — 폴더 저장: 폴더 선택 창이 떠 있는 동안 들어온 저장 요청은 줄 세워 둔다 */
+    private String pendingKey;          // "pay" · "ledger" · "ledger|우광걸" … (null 이면 일반 경로 저장)
+    private String pendingTreePath;
+    private String pendingTreeName;
+    private String pendingTreeMime;
+    private byte[] pendingTreeBytes;
+    private boolean treePickerOpen = false;
+    private boolean keyMode = false;    // true — 고른 폴더 안의 하위 폴더(직원·연도 등)를 찾는 중. 없으면 만들지 않고 다시 묻는다
+    private boolean keyMissing = false;
+    private final ArrayList<PendingSave> keyQueue = new ArrayList<>();
+
+    private static final class PendingSave {
+        final String key;
+        final String path;
+        final String name;
+        final String mime;
+        final byte[] bytes;
+
+        PendingSave(String key, String path, String name, String mime, byte[] bytes) {
+            this.key = key;
+            this.path = path;
+            this.name = name;
+            this.mime = mime;
+            this.bytes = bytes;
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -136,6 +182,8 @@ public class MainActivity extends Activity {
         } else {
             webView.loadUrl(APP_URL);
         }
+        /* v2.6.0-g1 — 앱을 열 때 새 버전이 있는지 조용히 확인한다(있으면 다이얼로그) */
+        UpdateChecker.checkOnLaunch(this, VERSION_JSON_URL);
     }
 
     // ──────────────────────────────────────────────────────────── WebView 설정
@@ -165,6 +213,8 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptCookie(true);
 
         webView.addJavascriptInterface(new AppBridge(), BRIDGE_NAME);
+        /* v2.6.0-g1 — 새 이름 KTGoesanApp 에도 같은 다리를 건다 */
+        webView.addJavascriptInterface(new AppBridge(), GOESAN_BRIDGE_NAME);
         webView.addJavascriptInterface(new SecureBridge(), SECURE_BRIDGE_NAME);
         webView.addJavascriptInterface(new StoreBridge(), STORE_BRIDGE_NAME);
         webView.addJavascriptInterface(new BiometricBridge(), BIO_BRIDGE_NAME);
@@ -400,6 +450,54 @@ public class MainActivity extends Activity {
             }
         }
 
+        /**
+         * v2.6.0-g1 — 사용자가 고른 폴더(SAF)에 저장한다. 칠금점 2.6.0 의 saveFileTo 와 같은 모양.
+         *
+         * <ul>
+         *   <li>{@code pathSpec} 이 {@code "#pay"} · {@code "#ledger"} · {@code "#ledger|우광걸"} 처럼
+         *       # 으로 시작하면 <b>종류별 저장 폴더</b>를 쓴다(처음 한 번만 고르게 하고 기억한다).</li>
+         *   <li>{@code "#종류|하위폴더"} 는 고른 폴더 안에서 그 이름의 하위 폴더를 찾아 그 안에 저장한다.
+         *       하위 폴더가 없으면 만들지 않고 그 폴더를 고르게 다시 묻는다.</li>
+         *   <li># 이 아니면 {@code "2026/우광걸"} 같은 상대 경로로 본다(없는 폴더는 만든다).</li>
+         *   <li>고른 폴더가 없거나 저장에 실패하면 예전처럼 다운로드/KT괴산점개통장부 폴더에 저장한다.</li>
+         * </ul>
+         */
+        @JavascriptInterface
+        public void saveFileTo(final String name, final String mime, final String base64, final String pathSpec) {
+            if (base64 == null || base64.isEmpty()) {
+                throw new IllegalArgumentException("빈 파일");
+            }
+            try {
+                final byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+                if (pathSpec != null && pathSpec.startsWith("#")) {
+                    final String key = pathSpec.substring(1);
+                    runOnUiThread(() -> saveToKeyOrAsk(key, name, mime, bytes));
+                } else {
+                    runOnUiThread(() -> saveToTreeOrAsk(pathSpec, name, mime, bytes));
+                }
+            } catch (Exception e) {
+                toastAsync("파일을 저장하지 못했습니다: " + e.getMessage());
+            }
+        }
+
+        /** v2.6.0-g1 — 기억해 둔 저장 폴더를 모두 지운다. 다음에 받을 때 다시 고른다. */
+        @JavascriptInterface
+        public void resetSaveFolder() {
+            SharedPreferences sp = getSharedPreferences(PREFS, MODE_PRIVATE);
+            SharedPreferences.Editor ed = sp.edit().remove(PREF_TREE);
+            for (String k : sp.getAll().keySet()) {
+                if (k.startsWith(PREF_KEY_TREE)) ed.remove(k);
+            }
+            ed.apply();
+            toastAsync("저장 폴더 설정을 모두 지웠습니다. 다음에 받을 때 다시 한 번 고릅니다.");
+        }
+
+        /** v2.6.0-g1 — 저장 폴더를 기억해 두었는지 */
+        @JavascriptInterface
+        public boolean hasSaveFolder() {
+            return hasStoredSaveFolder();
+        }
+
         @JavascriptInterface
         public void toast(String message) {
             toastAsync(message);
@@ -407,7 +505,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String appVersion() {
-            return "2.1.3";
+            return "2.6.0";
         }
 
         /** v2.1.1 — 알림·배터리·알람 상태(진단용 한 줄 JSON) */
@@ -917,6 +1015,11 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        /* v2.6.0-g1 — 저장 폴더(SAF tree) 고르기 결과 */
+        if (requestCode == REQ_PICK_TREE) {
+            handleTreeResult(resultCode, data);
+            return;
+        }
         if (requestCode == REQ_FILE_CHOOSER) {
             if (pendingFileCallback == null) {
                 super.onActivityResult(requestCode, resultCode, data);
@@ -979,6 +1082,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        /* v2.6.0-g1 — 설치 허용 설정을 켜고 돌아오면 받아 둔 업데이트 설치 화면을 바로 연다 */
+        UpdateChecker.onActivityResume(this);
         applyCaptureFlag(captureAllowed);
         /* v2.1 — 안드로이드 13+ 알림 권한은 한 번만 묻는다 */
         if (!askedNotifications) {
@@ -1022,6 +1127,7 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         if (webView != null) {
             webView.removeJavascriptInterface(BRIDGE_NAME);
+            webView.removeJavascriptInterface(GOESAN_BRIDGE_NAME);
             webView.removeJavascriptInterface(SECURE_BRIDGE_NAME);
             webView.removeJavascriptInterface(STORE_BRIDGE_NAME);
             webView.removeJavascriptInterface(BIO_BRIDGE_NAME);
@@ -1132,6 +1238,416 @@ public class MainActivity extends Activity {
                 return ".xls";
             default:
                 return "";
+        }
+    }
+
+    // ───────────────────────────────────────────── v2.6.0-g1 폴더 저장 (SAF)
+
+    private boolean hasStoredSaveFolder() {
+        SharedPreferences sp = getSharedPreferences(PREFS, MODE_PRIVATE);
+        if (sp.getString(PREF_TREE, null) != null) return true;
+        for (String k : sp.getAll().keySet()) {
+            if (k.startsWith(PREF_KEY_TREE)) return true;
+        }
+        return false;
+    }
+
+    /** "pay" · "ledger|우광걸" → 종류 키("pay" · "ledger") */
+    private static String keyRoot(String key) {
+        int i = key.indexOf('|');
+        return i >= 0 ? key.substring(0, i) : key;
+    }
+
+    /** "ledger|우광걸" → 하위 폴더 이름("우광걸"); 종류만 있으면 "" */
+    private static String keySub(String key) {
+        int i = key.indexOf('|');
+        return i >= 0 ? key.substring(i + 1).trim() : "";
+    }
+
+    private static String keyLabel(String key) {
+        String root = keyRoot(key);
+        if ("pay".equals(root)) return "급여명세서는";
+        if ("ledger".equals(root)) return "장부 엑셀·CSV·백업은";
+        return "파일은";
+    }
+
+    private Intent newTreePickerIntent() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        try {
+            intent.putExtra("android.provider.extra.INITIAL_URI",
+                    DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Documents"));
+        } catch (Exception ignored) {
+        }
+        return intent;
+    }
+
+    /** #키 저장 — 고른 폴더가 있으면 쓰고, 없거나 하위 폴더가 사라졌으면 폴더를 다시 묻는다. */
+    private void saveToKeyOrAsk(String key, String name, String mime, byte[] bytes) {
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        String sub = keySub(key);
+
+        /* 1) 하위 폴더(예: 직원 폴더)를 직접 고른 적이 있으면 그 폴더 안에 그대로 저장 */
+        if (!sub.isEmpty()) {
+            String direct = prefs.getString(PREF_KEY_TREE + key, null);
+            if (direct != null) {
+                if (writeKeyed(Uri.parse(direct), keyRoot(key), name, mime, bytes, false)) return;
+                prefs.edit().remove(PREF_KEY_TREE + key).apply();
+            }
+        }
+
+        /* 2) 종류별 저장 폴더가 있으면 그 안에서 하위 폴더를 찾는다 */
+        String rootUri = prefs.getString(PREF_KEY_TREE + keyRoot(key), null);
+        if (rootUri != null) {
+            keyMissing = false;
+            if (writeKeyed(Uri.parse(rootUri), key, name, mime, bytes, false)) return;
+            if (keyMissing) {
+                keyMissing = false;
+                if (treePickerOpen) {
+                    keyQueue.add(new PendingSave(key, null, name, mime, bytes));
+                    return;
+                }
+                String treeName = "";
+                try {
+                    Uri u = Uri.parse(rootUri);
+                    treeName = docName(u, DocumentsContract.getTreeDocumentId(u));
+                } catch (Exception ignored) {
+                }
+                pendingKey = key;
+                pendingTreePath = null;
+                pendingTreeName = name;
+                pendingTreeMime = mime;
+                pendingTreeBytes = bytes;
+                try {
+                    toast("「" + treeName + "」 안에 「" + sub + "」 폴더가 없어요. 「" + sub + "」 폴더를 골라 주세요 → 「이 폴더 사용」");
+                    treePickerOpen = true;
+                    startActivityForResult(newTreePickerIntent(), REQ_PICK_TREE);
+                } catch (Exception e) {
+                    pendingKey = null;
+                    pendingTreeBytes = null;
+                    treePickerOpen = false;
+                    saveBytes(name, mime, bytes);
+                }
+                return;
+            }
+            prefs.edit().remove(PREF_KEY_TREE + keyRoot(key)).apply();
+        }
+
+        /* 3) 아직 폴더를 고르지 않았으면 한 번만 묻는다 */
+        if (treePickerOpen) {
+            keyQueue.add(new PendingSave(key, null, name, mime, bytes));
+            return;
+        }
+        pendingKey = key;
+        pendingTreePath = null;
+        pendingTreeName = name;
+        pendingTreeMime = mime;
+        pendingTreeBytes = bytes;
+        try {
+            toast(keyLabel(key) + " 저장할 폴더를 골라 주세요 (처음 한 번만) → 「이 폴더 사용」");
+            treePickerOpen = true;
+            startActivityForResult(newTreePickerIntent(), REQ_PICK_TREE);
+        } catch (Exception e) {
+            pendingKey = null;
+            pendingTreeBytes = null;
+            treePickerOpen = false;
+            saveBytes(name, mime, bytes);
+        }
+    }
+
+    /** # 없는 경로 저장("2026/우광걸" 등) — 고른 폴더 안에 없는 폴더는 만든다 */
+    private void saveToTreeOrAsk(String path, String name, String mime, byte[] bytes) {
+        if (treePickerOpen) {
+            keyQueue.add(new PendingSave(null, path, name, mime, bytes));
+            return;
+        }
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        String uriStr = prefs.getString(PREF_TREE, null);
+        if (uriStr != null && writeToTree(Uri.parse(uriStr), path, name, mime, bytes, false)) {
+            return;
+        }
+        pendingKey = null;
+        pendingTreePath = path;
+        pendingTreeName = name;
+        pendingTreeMime = mime;
+        pendingTreeBytes = bytes;
+        try {
+            toast("파일을 저장할 폴더를 골라 주세요 (처음 한 번만) → 「이 폴더 사용」");
+            treePickerOpen = true;
+            startActivityForResult(newTreePickerIntent(), REQ_PICK_TREE);
+        } catch (Exception e) {
+            pendingTreeBytes = null;
+            treePickerOpen = false;
+            saveBytes(name, mime, bytes);
+        }
+    }
+
+    private boolean writeKeyed(Uri treeUri, String key, String name, String mime, byte[] bytes, boolean fromPicker) {
+        String sub = keySub(key);
+        String path = sub.isEmpty() ? "" : "?" + sub + "|" + sub;
+        keyMode = true;
+        try {
+            return writeToTree(treeUri, path, name, mime, bytes, fromPicker);
+        } finally {
+            keyMode = false;
+        }
+    }
+
+    /** 폴더 선택 창 결과. 고른 폴더를 기억해 두고, 미뤄 둔 저장을 이어서 처리한다. */
+    private void handleTreeResult(int resultCode, Intent data) {
+        boolean wasKeyed = pendingKey != null;
+        String key = pendingKey;
+        String path = pendingTreePath;
+        String name = pendingTreeName;
+        String mime = pendingTreeMime;
+        byte[] bytes = pendingTreeBytes;
+        pendingKey = null;
+        pendingTreePath = null;
+        pendingTreeName = null;
+        pendingTreeMime = null;
+        pendingTreeBytes = null;
+        treePickerOpen = false;
+
+        Uri tree = (resultCode == RESULT_OK && data != null) ? data.getData() : null;
+        if (tree == null) {
+            if (bytes != null) saveBytes(name, mime, bytes);
+            ArrayList<PendingSave> queued = new ArrayList<>(keyQueue);
+            keyQueue.clear();
+            for (PendingSave q : queued) {
+                saveBytes(q.name, q.mime, q.bytes);
+            }
+            toast("폴더를 고르지 않아 다운로드 폴더에 저장했습니다.");
+            return;
+        }
+
+        try {
+            getContentResolver().takePersistableUriPermission(tree,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        } catch (Exception ignored) {
+        }
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+
+        if (wasKeyed) {
+            String sub = keySub(key);
+            String treeName = "";
+            try {
+                treeName = docName(tree, DocumentsContract.getTreeDocumentId(tree));
+            } catch (Exception ignored) {
+            }
+            if (!sub.isEmpty() && squash(treeName).contains(squash(sub))) {
+                /* 하위 폴더를 직접 골랐다 — 이 폴더를 그 키 전용으로 기억하고 그 안에 저장 */
+                prefs.edit().putString(PREF_KEY_TREE + key, tree.toString()).apply();
+                if (bytes != null && !writeKeyed(tree, keyRoot(key), name, mime, bytes, true)) {
+                    toast("고른 폴더에 저장하지 못해 다운로드 폴더에 저장합니다.");
+                    saveBytes(name, mime, bytes);
+                }
+            } else {
+                keyMissing = false;
+                boolean ok = false;
+                if (bytes != null) {
+                    ok = writeKeyed(tree, key, name, mime, bytes, true);
+                }
+                if (ok || sub.isEmpty()) {
+                    /* 종류별 저장 폴더로 기억한다 */
+                    prefs.edit().putString(PREF_KEY_TREE + keyRoot(key), tree.toString()).apply();
+                }
+                if (bytes != null && !ok) {
+                    if (keyMissing) {
+                        toast("「" + treeName + "」 안에 「" + sub + "」 폴더가 없어 다운로드 폴더에 저장했어요. 「" + sub + "」 폴더를 만들고 다시 받으면 거기 저장돼요.");
+                    } else {
+                        toast("고른 폴더에 저장하지 못해 다운로드 폴더에 저장합니다.");
+                    }
+                    saveBytes(name, mime, bytes);
+                }
+                keyMissing = false;
+            }
+        } else {
+            prefs.edit().putString(PREF_TREE, tree.toString()).apply();
+            if (bytes != null && !writeToTree(tree, path, name, mime, bytes, true)) {
+                toast("고른 폴더에 저장하지 못해 다운로드 폴더에 저장합니다.");
+                saveBytes(name, mime, bytes);
+            }
+        }
+
+        /* 폴더를 고르는 동안 들어온 저장 요청 처리 */
+        ArrayList<PendingSave> queued = new ArrayList<>(keyQueue);
+        keyQueue.clear();
+        for (PendingSave q : queued) {
+            if (q.key != null) saveToKeyOrAsk(q.key, q.name, q.mime, q.bytes);
+            else saveToTreeOrAsk(q.path, q.name, q.mime, q.bytes);
+        }
+    }
+
+    private static String squash(String s) {
+        if (s == null) return "";
+        return s.replace(" ", "").replace("\u00A0", "");
+    }
+
+    private static boolean nameHas(String displayName, String[] tokens) {
+        String sq = squash(displayName);
+        if (tokens == null) return false;
+        for (String t : tokens) {
+            if (t != null && !t.isEmpty() && !sq.contains(squash(t))) return false;
+        }
+        return true;
+    }
+
+    private static String[] segTokens(String seg) {
+        if (seg == null || seg.trim().isEmpty()) return null;
+        if (seg.startsWith("?")) {
+            int bar = seg.indexOf('|');
+            String part = bar > 0 ? seg.substring(1, bar) : seg.substring(1);
+            return part.split("\\+");
+        }
+        return new String[]{seg};
+    }
+
+    private String docName(Uri treeUri, String docId) {
+        Cursor c = null;
+        try {
+            c = getContentResolver().query(
+                    DocumentsContract.buildDocumentUriUsingTree(treeUri, docId),
+                    new String[]{"_display_name"}, null, null, null);
+            if (c != null && c.moveToFirst()) {
+                String s = c.getString(0);
+                return s == null ? "" : s;
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (c != null) try { c.close(); } catch (Exception ignored) {}
+        }
+        return "";
+    }
+
+    /** 고른 폴더 바로 아래의 자식 찾기 — exactName 이 있으면 이름이 같은 것, 없으면 tokens 가 모두 든 것 */
+    private String findChild(Uri treeUri, String parentDocId, String exactName, String[] tokens, boolean wantDir) {
+        Cursor c = null;
+        try {
+            c = getContentResolver().query(
+                    DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, parentDocId),
+                    new String[]{
+                            DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                            DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                            DocumentsContract.Document.COLUMN_MIME_TYPE
+                    }, null, null, null);
+            while (c != null && c.moveToNext()) {
+                String id = c.getString(0);
+                String display = c.getString(1);
+                String type = c.getString(2);
+                boolean isDir = DocumentsContract.Document.MIME_TYPE_DIR.equals(type);
+                if (isDir != wantDir) continue;
+                if (exactName != null) {
+                    if (exactName.equals(display)) return id;
+                } else if (tokens != null && nameHas(display, tokens)) {
+                    return id;
+                }
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (c != null) try { c.close(); } catch (Exception ignored) {}
+        }
+        return null;
+    }
+
+    /**
+     * 고른 폴더(SAF tree) 안에 파일을 쓴다.
+     *
+     * @param pathSpec  "" 이면 고른 폴더 바로 아래. "?토큰|폴더이름" 조각을 / 로 이어 주면 그 폴더 안으로 들어간다.
+     * @param fromPicker 방금 사용자가 고른 폴더인지(권한이 없으면 다운로드 폴더로 대신 저장)
+     */
+    private boolean writeToTree(Uri treeUri, String pathSpec, String name, String mime, byte[] bytes, boolean fromPicker) {
+        String fileName = sanitizeFileName(
+                (name == null || name.trim().isEmpty()) ? "download_" + timestamp() : name);
+        String mimeType = (mime == null || mime.trim().isEmpty()) ? "application/octet-stream" : mime.trim();
+        String fallbackName = name;
+        try {
+            String treeDocId = DocumentsContract.getTreeDocumentId(treeUri);
+            String treeName = docName(treeUri, treeDocId);
+            if (treeName.isEmpty() && !fromPicker) return false;
+            StringBuilder displayPath = new StringBuilder(treeName);
+            String[] segs = (pathSpec == null || pathSpec.isEmpty()) ? new String[0] : pathSpec.split("/");
+
+            /* 경로 조각 가운데 고른 폴더 이름과 맞는 것이 있으면 그 다음 칸부터 들어간다 */
+            int start = 0;
+            for (int i = segs.length - 1; i >= 0; i--) {
+                String[] tokens = segTokens(segs[i]);
+                if (tokens != null && nameHas(treeName, tokens)) {
+                    start = i + 1;
+                    break;
+                }
+            }
+
+            String currentId = treeDocId;
+            for (int i = start; i < segs.length; i++) {
+                String seg = segs[i];
+                if (seg == null || seg.trim().isEmpty()) continue;
+                String[] tokens = null;
+                String display = seg;
+                if (seg.startsWith("?")) {
+                    int bar = seg.indexOf('|');
+                    String tokPart = bar > 0 ? seg.substring(1, bar) : seg.substring(1);
+                    display = bar > 0 ? seg.substring(bar + 1) : tokPart.replace("+", " ");
+                    tokens = tokPart.split("\\+");
+                }
+                String childId = tokens != null
+                        ? findChild(treeUri, currentId, null, tokens, true)
+                        : findChild(treeUri, currentId, seg, null, true);
+                if (childId == null) {
+                    if (keyMode) {
+                        /* 하위 폴더는 만들지 않는다 — 사용자가 그 폴더를 직접 고르게 다시 묻는다 */
+                        keyMissing = true;
+                        return false;
+                    }
+                    Uri created = DocumentsContract.createDocument(getContentResolver(),
+                            DocumentsContract.buildDocumentUriUsingTree(treeUri, currentId),
+                            DocumentsContract.Document.MIME_TYPE_DIR, display);
+                    if (created == null) throw new IllegalStateException("폴더를 만들지 못했습니다");
+                    childId = DocumentsContract.getDocumentId(created);
+                }
+                displayPath.append('/').append(docName(treeUri, childId));
+                currentId = childId;
+            }
+
+            /* 같은 이름의 파일이 이미 있으면 받은 시각을 붙여 따로 저장한다 */
+            if (findChild(treeUri, currentId, fileName, null, false) != null) {
+                int dot = fileName.lastIndexOf('.');
+                String base = dot > 0 ? fileName.substring(0, dot) : fileName;
+                String ext = dot > 0 ? fileName.substring(dot) : "";
+                String alt = base + "_받은시각 "
+                        + new SimpleDateFormat("MMdd-HHmm", Locale.KOREA).format(new Date()) + ext;
+                if (findChild(treeUri, currentId, alt, null, false) != null) {
+                    alt = base + "_받은시각 "
+                            + new SimpleDateFormat("MMdd-HHmmss", Locale.KOREA).format(new Date()) + ext;
+                }
+                fileName = alt;
+            }
+
+            Uri doc = DocumentsContract.createDocument(getContentResolver(),
+                    DocumentsContract.buildDocumentUriUsingTree(treeUri, currentId), mimeType, fileName);
+            if (doc == null) throw new IllegalStateException("파일을 만들지 못했습니다");
+            OutputStream out = null;
+            try {
+                out = getContentResolver().openOutputStream(doc, "w");
+                if (out == null) throw new IllegalStateException("저장 통로를 열지 못했습니다");
+                out.write(bytes);
+                out.flush();
+            } finally {
+                if (out != null) try { out.close(); } catch (Exception ignored) {}
+            }
+            toastAsync("저장했습니다: " + displayPath + "/" + fileName);
+            return true;
+        } catch (SecurityException se) {
+            /* 기억해 둔 폴더 권한이 사라졌다 */
+            if (!fromPicker) return false;
+            toastAsync("폴더 권한이 없어 다운로드 폴더에 저장합니다.");
+            saveBytes(fallbackName, mime, bytes);
+            return true;
+        } catch (Exception e) {
+            toastAsync("고른 폴더에 저장하지 못해 다운로드 폴더에 저장합니다: " + e.getMessage());
+            saveBytes(fallbackName, mime, bytes);
+            return true;
         }
     }
 }

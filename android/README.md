@@ -8,10 +8,10 @@ KT 텔나라네트웍 괴산점 개통장부 웹앱(`https://tkfqjf0314-stack.gi
 | --- | --- |
 | 앱 이름 | `KT 괴산점 개통장부` |
 | 패키지 | `com.ktgoesan.ledger` |
-| 버전 | 2.1.3-g1 (versionCode 2) — 2026-12-01 칠금점 2.1.3 기능 이식 |
+| 버전 | 2.6.0-g1 (versionCode 3) — 2026-12-29 칠금점 2.6.0 래퍼의 폴더 저장(SAF)·앱 내 업데이트 확인 이식 |
 | 최소 안드로이드 | 7.0 (API 24) |
 | 로드 주소 | `https://tkfqjf0314-stack.github.io/goesan-store-manager/` |
-| User-Agent 식별자 | `... KTGoesanLedgerApp/2.1.3` |
+| User-Agent 식별자 | `... KTGoesanLedgerApp/2.6.0` |
 
 ## 캡처 차단 (v2 — 관리자 모드에서만 허용)
 
@@ -56,6 +56,35 @@ KT 텔나라네트웍 괴산점 개통장부 웹앱(`https://tkfqjf0314-stack.gi
   → `mipmap-*dpi/ic_launcher.png` · `ic_launcher_round.png`(48~192px) · `ic_launcher_foreground.png`(108~432px)
 - `mipmap-anydpi-v26/ic_launcher.xml` 은 배경 `#FFFFFF` + `@mipmap/ic_launcher_foreground` (adaptive)
 - PWA 아이콘(`icons/icon-192.png`·`icon-512.png`·`apple-touch-icon.png`)도 같은 그림입니다.
+
+## 저장 폴더 · 앱 안 업데이트 (v2.6.0-g1, 2026-12-29)
+
+칠금점 2.6.0 래퍼의 두 네이티브 기능을 괴산점용으로 옮겼다. 칠금점 전용 라벨(일보·페이백·칠금점 폴더 이름)은 뺐다.
+
+### ① 사용자가 고른 폴더(SAF)에 저장
+
+| 웹 → 앱 (`KTGoesanApp` = `KTChilgeumApp`) | 하는 일 |
+| --- | --- |
+| `saveFileTo(name, mime, base64, '#pay')` | 급여명세서 폴더. 처음 한 번만 폴더를 고르게 하고(「이 폴더 사용」) 그 폴더를 기억한다 |
+| `saveFileTo(name, mime, base64, '#ledger')` | 장부 엑셀·CSV·JSON 백업 폴더 |
+| `saveFileTo(name, mime, base64, '#ledger\|우광걸')` | 고른 폴더 안에서 이름이 「우광걸」인 하위 폴더를 찾아 그 안에 저장. 없으면 만들지 않고 그 폴더를 고르게 다시 묻는다 |
+| `saveFileTo(name, mime, base64, '2026/우광걸')` | (`#` 없음) 고른 폴더 안의 상대 경로. 없는 폴더는 만든다 |
+| `resetSaveFolder()` / `hasSaveFolder()` | 기억한 폴더 모두 지우기 / 기억한 폴더가 있는지 |
+| `saveFile(name, mime, base64)` | 예전 그대로 — `다운로드/KT괴산점개통장부/` 에 저장(구버전 웹 호환) |
+
+- 같은 이름의 파일이 이미 있으면 `이름_받은시각 1229-1756.xlsx` 처럼 받은 시각을 붙여 따로 저장한다.
+- 고르지 않거나 권한이 사라졌으면 그대로 `다운로드/KT괴산점개통장부/` 에 저장한다(저장 자체는 실패하지 않음).
+- 웹은 `saveFileTo` 가 없으면(예전 2.1.3-g1 APK·일반 브라우저) 기존 내려받기로 내려간다.
+
+### ② 앱 안 업데이트 확인
+
+- 앱을 열면 1.8초 뒤 `https://tkfqjf0314-stack.github.io/goesan-store-manager/version.json` 을 읽는다.
+  (`versionCode` · `versionName` · `apkUrl` · `notes` · `size`)
+- 이 앱의 versionCode 보다 크면 “새 버전 v… 가 나왔습니다” 창 → [업데이트] 를 누르면 앱 안에서 APK 를 받아(캐시 `update/update.apk`) 설치 화면을 연다.
+  받은 파일은 이 앱(`com.ktgoesan.ledger`)의 설치 파일인지·버전 코드가 맞는지 확인한 뒤에만 연다.
+- [나중에] 나 12시간 안에는 그 버전 안내를 다시 띄우지 않는다.
+- ‘이 출처 허용’을 켜고 돌아오면(`onResume`) 설치 화면을 바로 연다.
+- 첫 사용 시 `REQUEST_INSTALL_PACKAGES` (앱 안에서 설치) · `KtFileProvider` (`com.ktgoesan.ledger.fileprovider`) 를 쓴다.
 
 ## 빌드
 

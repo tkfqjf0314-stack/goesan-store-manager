@@ -5,8 +5,8 @@
 같은 화면을 안드로이드 앱(APK)으로도 감쌌습니다.
 
 - 웹 주소: https://tkfqjf0314-stack.github.io/goesan-store-manager/
-- 웹 버전: **v112-g1** (2026-12-16 — 12월 16일 자 정책지 반영: MBA-02-01 120K·110K 구간 신설 · MBA-02-02·MBA-05 인터넷 포함 결합 / 무무결합 구분 · 12/1~15 개통분은 기존 12월 표 그대로)
-- 안드로이드: `KT-괴산점-개통장부.apk` · 패키지 `com.ktgoesan.ledger` · 1.0.0 — 빌드 안내 `android/README.md`
+- 웹 버전: **v113-g1** (2026-12-29 — 앱 2.6.0-g1 폴더 저장 연결: 급여명세서·장부 엑셀·CSV·JSON 백업이 사용자가 고른 폴더에 저장(`saveFileTo`), 예전 APK·브라우저는 기존 내려받기 그대로. 정책표·계산·시트 연동은 v112-g1 그대로)
+- 안드로이드: `KT-괴산점-개통장부.apk` · 패키지 `com.ktgoesan.ledger` · **2.6.0-g1** (versionCode 3, 2026-12-29 — 칠금점 2.6.0 래퍼의 폴더 저장(SAF)·앱 내 업데이트 확인 이식) — 빌드 안내 `android/README.md`
 
 ## 매장 설정 (index.html 안)
 
@@ -30,7 +30,8 @@
 | `icons/` | PWA 아이콘 (매장명 없는 그림이라 그대로 사용) |
 | `tools/make_icons.py` | PWA 아이콘 생성기 |
 | `android/` | 안드로이드 앱 (WebView 래퍼 · 캡처 차단 · 새 개통 알림) |
-| `KT-괴산점-개통장부.apk` | 안드로이드 앱 설치 파일 |
+| `KT-괴산점-개통장부.apk` | 안드로이드 앱 설치 파일 (2.6.0-g1) · 같은 파일의 ASCII 주소 사본 `apk/goesan-store-ledger-2.6.0-g1.apk` |
+| `version.json` | 앱 안 업데이트 확인이 읽는 안내 (versionCode · versionName · apkUrl · notes) — `android/.../UpdateChecker.java` |
 
 ## 앱 전용 항목 (시트 20컴럼 유지)
 
@@ -47,9 +48,12 @@
 - 패키지 `com.ktgoesan.ledger` (칠금점 앱과 완전히 별개 앱 — 같은 폰에 둘 다 설치해도 데이터는 섞이지 않습니다)
 - 기본은 화면 캡처·녹화를 막고, 관리자 모드에서만 허용
 - 관리자 PIN 을 넣은 기기는 앱을 닫아 둬도 새 개통·수정을 15분마다 확인해 알립니다
+- **2.6.0-g1 부터** 내보낸 파일을 사용자가 고른 폴더에 저장합니다 — `saveFileTo(이름, 형식, base64, '#pay' | '#ledger')`, `resetSaveFolder()`, `hasSaveFolder()`. 예전 APK(2.1.3-g1)는 이 함수가 없어 웹이 기존 내려받기(`saveFile`)로 넘어갑니다
+- **2.6.0-g1 부터** 앱을 열 때 `version.json` 을 읽어 새 버전이 있으면 앱 안에서 내려받아 설치합니다
 - 자세한 내용과 빌드 방법: `android/README.md`
 
 ## 웹 → 앱 규칙
 
-- `window.KTGoesanApp` (예전 이름 `window.KTChilgeumApp` 도 같은 다리) · `window.KtSecure` · `window.KTStoreBridge`
+- `window.KTGoesanApp` (예전 이름 `window.KTChilgeumApp` 도 같은 다리) · `window.KtSecure` · `window.KTStoreBridge` · `window.KTBiometric`
+- 저장 폴더: `saveFileTo(이름, 형식, base64, '#pay' | '#ledger')` · `resetSaveFolder()` · `hasSaveFolder()` (2.6.0-g1 이상)
 - PWA 로만 써도 등록·집계·엑셀·공용 장부 연동은 모두 됩니다. APK 는 캡처 차단과 백그라운드 알림을 더합니다.

@@ -51,12 +51,15 @@
      **MBA-05**(12/16~) 인터넷 포함 69K 150·37K 100 / 무무결합 69K 100·37K 100.
      12월 1일~15일 개통분은 12월 초 표 그대로 계산한다(개통일로 가른다).
      결합 여부 칸에 **무무결합(외국인 친구사이 포함)** 칩을 더했다 — 시트에는 [중고결합] [무무결합] 으로 나간다.
+   · v113: 📁 앱 2.6.0-g1 폴더 저장 — 급여명세서(.xlsx)는 「급여」 저장 폴더(#pay), 장부 엑셀·CSV·JSON 백업·
+     대량문자 명단은 「장부」 저장 폴더(#ledger)에 저장한다(앱에서 처음 한 번 고르면 기억, 하위 폴더는 다시 묻기만 함).
+     예전 APK(2.1.3-g1)·브라우저에서는 saveFileTo 가 없으면 기존처럼 내려받는다.
    · 데이터는 localStorage 에 있으므로 캐시를 지워도 장부는 그대로입니다.
 
    배포 후 파일을 수정했다면 아래 CACHE_VERSION 을 올려 주세요.
    ============================================================ */
 
-var CACHE_VERSION = 'v112-g1';
+var CACHE_VERSION = 'v113-g1';
 var CACHE_PREFIX = 'kt-goesan-ledger-';
 var CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 var SHEETJS_CACHE = CACHE_PREFIX + 'sheetjs';

@@ -74,7 +74,7 @@ public class NotifyJobService extends JobService {
             return;
         }
         String deviceId = NotifyStore.deviceId(c);
-        String device = NotifyStore.deviceName(c);
+        String device = NotifyStore.deviceLabel(c);
 
         JSONObject idx = get(url, pin, "action", "list_months",
                 "deviceId", deviceId, "device", device, "name", device);

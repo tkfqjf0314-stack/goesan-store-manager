@@ -97,7 +97,7 @@ final class NotifyStore {
 
     /** 접속 기록용 UA (기기명만으로는 어느 폰인지 알기 어려워 함께 보낸다) */
     static String uaString() {
-        return "Android " + Build.VERSION.RELEASE + "; " + buildLabel() + "; KTGoesanLedgerApp/2.1.3";
+        return "Android " + Build.VERSION.RELEASE + "; " + buildLabel() + "; KTGoesanLedgerApp/2.6.0";
     }
 
     private static String buildLabel() {
