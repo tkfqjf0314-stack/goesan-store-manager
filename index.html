@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0284c7">
 <meta name="color-scheme" content="light">
-<meta name="app-version" content="v113-g1">
+<meta name="app-version" content="v114-g1">
 <meta name="description" content="KT 텔나라네트웍 괴산점 개통 관리 장부 — 일일 개통 등록, 리베이트 집계, 엑셀 내보내기">
 <title>KT 텔나라네트웍 괴산점 · 개통 관리 장부</title>
 
@@ -4029,7 +4029,7 @@
   <div class="dlg-head">
     <div>
       <h2>정책 계산표 · 정산<span class="pd-admin">관리자 전용</span></h2>
-      <p>정책 계산표(MRA·MBA) · MRA 포인트(12/1 개통~ 12월 표) · 이번 달 순마진 정산을 한 자리에서 보고 고칩니다. <b>12월 1일 개통분부터 12월 표</b>로 계산하고, 11월(11/27~11/30) 개통분은 11월 표 그대로 남깁니다. 직원 모드에서는 보이지 않습니다.</p>
+      <p>정책 계산표(MRA·MBA) · MRA 포인트 · 이번 달 순마진 정산을 한 자리에서 보고 고칩니다. <b>2027년 1월 1일 개통분부터 1월 표</b>, <b>12월(12/1~12/31) 개통분은 12월 표</b>, 11월(11/27~11/30) 개통분은 11월 표로 계산합니다 — 개통일로 가립니다. 직원 모드에서는 보이지 않습니다.</p>
     </div>
     <button type="button" class="dlg-close" id="pdClose" aria-label="닫기">×</button>
   </div>
@@ -4061,27 +4061,31 @@
 
     <!-- ---------- 정책 계산표 ---------- -->
     <div class="pv-panel" data-pv-panel="policy" id="pvPanelPolicy" hidden>
+      <div class="pv-warn" style="background:#EAF7EF;border-color:#9AD3AE;color:#155724;line-height:1.65">
+        <b>기본으로 보이는 표는 「2027년 1월 1일 개통~」 1월 정책표입니다.</b> 2027-01-01 이후 개통 건에 자동 적용되고, 12월 개통 건은 12월 표(12/1~12/15 · 12/16~), 11월 건은 11월 표 그대로 계산합니다.
+      </div>
       <div class="pv-warn">정책지와 같은 <b>천원</b> 단위로 적습니다. 예) <b>150</b> = <b>150,000원</b>. 앱 계산·표시는 원 단위로 바뀌어 나옵니다. 고친 값은 <b>저장</b>을 눌러야 반영됩니다.</div>
       <div class="pv-month">
         <label>정책표</label>
-        <button type="button" class="chip-btn on" id="polMonthDec">12월 표 (12/1~)</button>
+        <button type="button" class="chip-btn on" id="polMonthJan">1월 표 (2027-01-01~)</button>
+        <button type="button" class="chip-btn" id="polMonthDec">12월 표 (12/1~31)</button>
         <button type="button" class="chip-btn" id="polMonthNov">11월 표 (11/27~30)</button>
-        <span class="hint">지나간 달 기록은 그 달 표 그대로 계산합니다</span>
+        <span class="hint">개통일 기준으로 자동 적용 · 지나간 달 기록은 그 달 표 그대로</span>
       </div>
       <div id="polTables"></div>
     </div>
 
     <!-- ---------- MRA 포인트 ---------- -->
     <div class="pv-panel" data-pv-panel="points" id="pvPanelPoints" hidden>
-      <div class="pv-warn">포인트는 원 환산 없이 <b>N.NP</b>로만 계산합니다. 기준: MRA-00-01 무선·유선 Point — <b>12월 1일 개통~</b> (12월 표) · 11월(∼11/30) 개통분은 11/27 표 그대로 · 도도매 차감 없음</div>
+      <div class="pv-warn">포인트는 원 환산 없이 <b>N.NP</b>로만 계산합니다. 기준: MRA-00-01 무선·유선 Point — <b>2027-01-01 개통~</b> 1월 표 (정책표에서 12월 표를 누르면 12월 포인트표로 바뀝니다) · 도도매 차감 없음</div>
       <div class="pv-warn" style="background:#FFF7E6;border-color:#F3D08B;color:#7A4A00;line-height:1.65">
-        <b>2026-12-01 개통분부터 12월 표를 적용합니다.</b><br>
-        · 무선·유선 <b>MRA-00-01 포인트</b>는 아래 12월 표로 계산합니다.<br>
-        · <b>리베이트</b>(MRA-01·02·02-01·03·04 · MBA-02·05·06·07·09·11)도 12월 표로 계산합니다.<br>
-        · <b>MBA-04-01(추가지원금 활성화 +3만/+1만)</b>은 12월부터 <b>적용하지 않습니다</b> (11월 기록은 그대로).<br>
-        · <b>2nd Device(워치·패드)</b>는 <b>12월 12일 개통분부터 MBA-03-01</b>(전 요금제 기본 10 + 모델별 삼성/Apple)로 계산합니다 — 그 전 2nd 건은 종전대로 0원입니다.<br>
-        · 적색 표기 모델(폴드7·플립7·S25 3종·A36·Jump4·G56 · 폴더블8·S26 · 아이폰18·17·Air·17e · 폼폼푸린 · 워치7·8 40·44mm · 탭 S10 FE Plus NEW)은 <b>12월은 운영</b>, <b>1월 정책·공시지원금 미운영 예정</b>.<br>
-        · 산리오캐릭터즈 키즈폰 가점·MBA-11은 <b>12/1~12/10</b>만 · 스쿨덤·Y덤 가점은 12월 표에 없음.
+        <b>2027-01-01 개통분부터 1월 표를 적용합니다.</b><br>
+        · 무선·유선 <b>MRA-00-01 포인트</b>는 아래 1월 표로 계산합니다 (12월 표에서 바뀐 값: iPhone Air·S25 엣지 가점 MNP 2.5·기변 2.0 / MNP 가점 1.5 / SIM 90K 0.9·1.4 · 61K 0.7·1.2 · 37K 0.2·0.5 / 2ND는 010 0.2P만).<br>
+        · <b>리베이트</b>(MRA-01·02·02-01·03·04·05 · MBA-02-01·02-02·03-01·04-01·05·06)도 1월 표로 계산합니다.<br>
+        · <b>MBA-04-01(추가지원금 활성화)</b>는 1월부터 다시 적용 — 3만원↑ 10 · 10만원↑ 50 (요금할인·MRA-01 모델).<br>
+        · <b>2nd Device(워치·패드)</b>는 <b>MBA-03-01</b>(전 요금제 기본 10 + 모델별 삼성/Apple · 탭 A11+ NEW 310)로 계산합니다.<br>
+        · 적색 표기 모델(폴드7·플립7·S25(Plus/Ultra)·S25 FE·A36·Jump4 · 워치8 40·44mm)은 <b>1월은 표대로 운영</b>, <b>2월 정책·공시지원금 미운영 예정</b>.<br>
+        · G56·폼폼푸린·워치7 40·44mm·탭 S10 FE Plus NEW는 1월 표에서 빠졌습니다. 산리오 가점·MBA-11·프리미엄 모델·특화모델(iPhone Air)은 1월 표에 없습니다.
       </div>
       <div id="polPoints"></div>
     </div>
@@ -5040,7 +5044,7 @@
     /* v112 — 12월 16일 표부터 MBA-02-02·MBA-05 결합 금액이 「인터넷 포함 결합」과
        「무무결합(외국인 친구사이 포함)」으로 나뉜다. 결합 여부 칩에서 고른 값이 이 표기로 남는다 */
     { key: '무무결합', label: '무무결합', hint: '무무결합(외국인 친구사이 포함) — 결합 금액이 인터넷 포함 결합보다 낮다' },
-    { key: '장기기변', label: '장기고객 기변(24개월↑)', hint: 'MRA-04' },
+    { key: '장기기변', label: '장기고객 기변(24개월↑)', hint: 'MRA-05(2027-01~) · 장기 사용 고객 기변 활성화 (요금할인·기변·90K↑) — 11월 표의 MRA-04' },
     { key: '512G', label: '512G', hint: 'MRA-02 용량 구분' }
   ];
   var COND_MARK = {
@@ -11002,46 +11006,36 @@
     basic: ['inBasic', 'prepBasic', '유선 인터넷 베이직'],
     slim: ['inSlim', 'prepSlim', '유선 인터넷 슬림']
   };
-  /* v103 — 1월 표는 아직 없다 : 2027-01-01 개통분부터 리베이트는 0원(미정)
-     · 12월(12/1~12/31) 개통분은 POLICY_DEC 표로 계산한다 */
-  var POLICY_PENDING_FROM = '2027-01-01';
+  /* v114 — 2027년 1월 표가 생겼다 : 2027-01-01~01-31 개통분은 POLICY_JAN 표로 계산하고,
+     2027-02-01 이후 개통분은 아직 표가 없어 리베이트를 0원(미정)으로 둔다 (MRA-00-01 포인트만 계산).
+     · 12월(12/1~12/31) 개통분은 POLICY_DEC 표, 1월(2027-01-01~) 개통분은 POLICY_JAN 표로 계산한다 */
+  var POLICY_PENDING_FROM = '2027-02-01';
   function rebatePending(rec) {
     if (!rec) return false;
     var iso = normalizeDate(rec.개통일) || todayISO();
     return iso >= POLICY_PENDING_FROM;
   }
 
-  /* v87 → v101 — 11/27 표에서 적색이던 모델의 머리말이 12월 표에서는 「1월 정책 및 공시지원금 미운영 예정」이라
-     2027-01-01 개통분부터 정책표 계산(MRA-01 · MRA-03 · MBA-09 · MRA-00-01 포인트 …)을 모두 0원(미지급)으로 막는다.
-     · 2026-12-31 이하 개통분은 표에 적힌 대로 계산한다 — 표 금액·구간은 그대로 두고 **개통일**로만 가른다.
+  /* v87 → v101 → v114 — 적색 표기 모델의 뜻이 1월 표부터 「2월 정책 및 공시지원금 미운영 예정」으로 바뀌었다.
+     · 12월 표에서는 「1월 … 미운영 예정」이라 적혀 2027-01-01 부터 막았지만,
+       1월 정책지(2027-01-02 사장님 사진 20장)에는 그 모델들이 운영 금액과 함께 실려 오고,
+       머리말이 「2월 정책 및 공시지원금 미운영 예정」으로 바뀌었다 → 1월 개통분은 1월 표 금액대로 계산한다.
+     · 1월 표에서 적색으로 적힌 모델은 폴드7 · 플립7 · S25(Plus/Ultra) · S25 FE · A36 5G · Jump 4 ·
+       워치8 40·44mm (MBA-01 부가서비스 상품 4종도 적색: 2월 미운영 예정)
+       → 2027-02-01 개통분부터 이 모델들의 정책표 계산(MRA·MBA·MRA-00-01 포인트)을 0원(미지급)으로 막는다.
+     · 12월 표에만 적혀 있던 적색 모델(폴더블8·S26·아이폰18·17·Air·17e·S25 엣지·폼폼푸린·G56·워치7·탭 S10 FE Plus NEW)은
+       1월 표에 운영 모델로 실렸거나(엣지) 아예 빠졌다(G56·폼폼푸린·워치7·탭 S10 FE Plus NEW) → 2월 미운영 목록에서 뺀다.
      · 시트 20컬럼·메모 태그는 건드리지 않고, 화면(정책 미리보기·정산 내역·주의 배지·목록 배지)에 사유만 남긴다. */
-  var POLICY_OFF_FROM = '2027-01-01';
+  var POLICY_OFF_FROM = '2027-02-01';
   var POLICY_OFF_MODELS = [
     { label: '갤럭시 Z 폴드7', alias: M.fold7.concat(['smf966nk', 'sm-f966nk']) },
     { label: '갤럭시 Z 플립7', alias: M.flip7.concat(['smf766nk', 'sm-f766nk']) },
     { label: '갤럭시 S25·S25+(울트라)', alias: M.s25.concat(['sms931nk', 'sm-s931nk', 'sms9316nk', 'sms9318nk']) },
-    { label: '갤럭시 S25 엣지', alias: M.edge25.concat(['sms937nk', 'sm-s937nk']) },
     { label: '갤럭시 S25 FE', alias: M.s25fe.concat(['sms731nk', 'sm-s731nk']) },
     { label: '갤럭시 A36 5G', alias: M.a36.concat(['갤럭시a365g', 'a365g', 'sma366nk', 'sm-a366nk']) },
     { label: '갤럭시 Jump 4', alias: M.jump4.concat(['갤럭시jump4', '갤럭시점프4', 'smm366k', 'sm-m366k']) },
-    { label: '모토로라 G56 5G', alias: M.g56.concat(['모토로라g56', 'xt25292k', 'xt2529-2k']) },
-    /* v111 — 2026-12-15 사장님 사진(MBA-03-01 · MBA-07)에 적힌 적색 표기 모델
-       · MBA-03-01 아래 「①삼성 / ②Apple」 적색 표기 목록(SM-F971(6)NK·SM-F776NK · SM-S942(7,8)NK(NEW) ·
-         SM-F966NK/SM-F766NK · SM-S937NK · SM-S931(6,8)NK / AIP18P,PM,Duo · AIP17(P,PM)(NEW) · AIPA · AIP17E)
-       · MBA-07 적색 행: SM-A366NK(A36) · SM-M366K(Jump 4) · SM-A175NK-KP(폼폼푸린) → 폼폼푸린을 더한다
-       · MBA-03-01 적색 행: 워치7 40·44mm · 워치8 40·44mm · 탭 S10 FE Plus 5G NEW → 2nd 디바이스도 1월부터 미지급
-       ※ 2027-01-01 이후는 1월 정책 표가 없어 어차피 0원이다. 이 목록은 화면의 사유·배지에만 쓰인다. */
-    { label: '갤럭시 Z 폴드8·울트라', alias: M.fold8u.concat(M.fold8, ['smf971nk', 'smf976nk', 'sma9716nk']) },
-    { label: '갤럭시 Z 플립8', alias: M.flip8.concat(['smf776nk', 'sm-f776nk']) },
-    { label: '갤럭시 S26·S26+·S26 울트라(NEW)', alias: M.s26.concat(M.s26p, M.s26u, ['sms942nk', 'sms947nk', 'sms948nk', 'sms9427nk', 'sms9428nk']) },
-    { label: '아이폰 18 프로·프로 맥스·듀오', alias: M.ip18.concat(M.duo, ['aip18p', 'aip18pm', 'aip18duo']) },
-    { label: '아이폰 17·프로·프로 맥스(NEW)', alias: M.ip17.concat(['aip17p', 'aip17pm']) },
-    { label: '아이폰 Air', alias: M.air.concat(['aipa']) },
-    { label: '아이폰 17e', alias: M.ip17e.concat(['aip17e']) },
-    { label: '폼폼푸린 키즈폰', alias: M.pom.concat(['sma175nk-kp', 'a175nk-kp']) },
-    { label: '갤럭시 워치7 40·44mm', alias: ['갤럭시워치740mm', '갤럭시워치744mm', '워치740mm', '워치744mm', 'sml305nk', 'sml315nk'] },
-    { label: '갤럭시 워치8 40·44mm', alias: ['갤럭시워치840mm', '갤럭시워치844mm', '워치840mm', '워치844mm', 'sml325nk', 'sml335nk'] },
-    { label: '갤럭시 탭 S10 FE Plus 5G NEW', alias: ['갤럭시탭s10feplus5gnew', '갤럭시탭s10feplus', '탭s10feplus', 'smx626n0'] }
+    { label: '갤럭시 워치8 40mm', alias: ['갤럭시워치840mm', '워치840mm', 'sml325nk', 'l325'] },
+    { label: '갤럭시 워치8 44mm', alias: ['갤럭시워치844mm', '워치844mm', 'sml335nk', 'l335'] }
   ];
   var policyOffMemo = {};
 
@@ -11074,7 +11068,7 @@
     return hit;
   }
 
-  // 개통일이 2027-01-01 이후 + 적색 표기 모델이면 그 모델 이름, 아니면 ''
+  // 개통일이 2027-02-01 이후 + 적색 표기 모델이면 그 모델 이름, 아니면 ''
   function policyOffName(rec) {
     if (!rec) return '';
     var iso = normalizeDate(rec.개통일) || todayISO();
@@ -11085,7 +11079,7 @@
   function policyOffNote(rec) {
     var nm = policyOffName(rec);
     if (!nm) return '';
-    return nm + ' — 1월 정책·공시지원금 미운영 예정(적색 표기) 모델이라 2027-01-01 개통분부터 무선 정책 리베이트·MRA 포인트를 0원으로 계산합니다.';
+    return nm + ' — 2월 정책·공시지원금 미운영 예정(적색 표기) 모델이라 2027-02-01 개통분부터 무선 정책 리베이트·MRA 포인트를 0원으로 계산합니다.';
   }
 
   var POLICY_DEFAULT = {
@@ -11335,7 +11329,8 @@
   var POLICY_DEC16_FROM = '2026-12-16';
 
   function polCloneRow(r) {
-    var c = { name: r.name, match: (r.match || []).slice(), seg: r.seg, need: r.need, cap: r.cap, flag: r.flag };
+    var c = { name: r.name, match: (r.match || []).slice(), seg: r.seg, need: r.need, cap: r.cap, flag: r.flag,
+      group: r.group, series: r.series };
     if (r.v && Object.prototype.toString.call(r.v) === '[object Array]') c.v = r.v.slice();
     else if (r.v) {
       c.v = {};
@@ -11543,12 +11538,250 @@
     })()
   };
 
+  /* =====================================================================
+     v114 — 2027년 1월 소매 정책표 (2027-01-01 개통~)
+     「소매 정책지」 사장님이 2027-01-02 보내 주신 사진 20장 판독
+     ---------------------------------------------------------------------
+     · 1월 표는 정책 번호가 12월과 또 다르다.
+         MRA-01 소매 기본 / MRA-02 돈버는 모델 / MRA-02-01 돈버는 요금할인 /
+         MRA-03 ARPU UP / MRA-04 소매 활력 / MRA-05 장기 사용 고객 기변 활성화(신설) /
+         MBA-02-01 SIMple 후불 / MBA-02-02 SIMple 후불 결합 /
+         MBA-03-01 2nd Device 연계(기본 + 모델별) / MBA-03-02 Device 연계(신설, 참고) /
+         MBA-04-01 추가지원금 전산 등록 활성화(다시 적용) / MBA-05 010 결합 /
+         MBA-06 키즈 생애첫폰(12월 MBA-07) / MBA-01 부가서비스·KT구독(참고)
+         (12월의 MBA-06 프리미엄 모델 · MBA-09 특화모델 iPhone Air · MBA-11 키즈폰 신모델은 1월 표에 없다)
+     · 금액이 12월 표와 같은 정책은 12월 행을 복사해 새 id(J…)로 만들고, 바뀐 칸만 덮어쓴다.
+       id를 J… 로 따로 두는 이유: 관리자가 저장해 둔 정책 수정값(kt_policy_v1)은 '표 id|행 번호|구간|유형'으로
+       묶여 있어, 1월 표가 12월 표와 같은 id·행 번호를 쓰면 12월에 고친 값이 1월 칸에 그대로 걸린다.
+     · 12월(12/1~12/31) 개통분은 POLICY_DEC 그대로 계산한다 — 1월 표는 2027-01-01 개통분부터만 쓴다.
+     · 1월 표의 적색 표기 = 「2월 정책 및 공시지원금 미운영 예정」 → 1월은 표 금액대로 운영하고 2월부터 막는다
+       (POLICY_OFF_FROM = 2027-02-01 · POLICY_OFF_MODELS 참고).
+     ===================================================================== */
+  var POLICY_JAN_FROM = '2027-01-01';
+
+  var POLICY_JAN = {
+    title: '2027년 1월 KT 무선 정책 (1/1 개통~)',
+    unit: 1000,
+    rebate: (function () {
+      var src = {}, i, list = [];
+      for (i = 0; i < POLICY_DEC.rebate.length; i++) src[POLICY_DEC.rebate[i].id] = POLICY_DEC.rebate[i];
+      function drop(pol, names) {
+        for (var k = pol.rows.length - 1; k >= 0; k--) if (names.indexOf(pol.rows[k].name) >= 0) pol.rows.splice(k, 1);
+      }
+      /* ① MRA-01 소매 기본 (1월)
+         · 폴더블8 3종(울트라·Fold8·Flip8) 110K·90K 의 MNP·기변 50 (12월 100/70 → 인하, 파란 글씨)
+         · 모토로라 G56 5G · 폼폼푸린 키즈폰은 1월 표에서 빠졌다 (12월 적색 표기 모델) */
+      var j1 = polClone(src.DMRA01, 'JMRA01', 'MRA-01', 'MRA-01 소매 기본 (1월)',
+        '단말할인·요금할인 공통 · 181일 유지(요금제 010 181일·그 외 121일) · 기본지급 외 30K: 12개월 약정·직전개통 180일 이내 기변·37K 미만 · 폴더블8 3종 110K/90K MNP·기변 50(인하) · G56·폼폼푸린 빠짐 · 적색 6종(폴드7·플립7·S25(Plus/Ultra)·S25 FE·A36·Jump4)은 2월 미운영 예정', '1/1~');
+      polSetRow(j1, '갤럭시 Z 폴드8 울트라', '110K', [150, 50, 50]);
+      polSetRow(j1, '갤럭시 Z 폴드8 울트라', '90K', [100, 50, 50]);
+      polSetRow(j1, '갤럭시 Z 폴드8', '110K', [150, 50, 50]);
+      polSetRow(j1, '갤럭시 Z 폴드8', '90K', [100, 50, 50]);
+      polSetRow(j1, '갤럭시 Z 플립8', '110K', [150, 50, 50]);
+      polSetRow(j1, '갤럭시 Z 플립8', '90K', [100, 50, 50]);
+      drop(j1, ['모토로라 G56 5G', '폼폼푸린 키즈폰']);
+      list.push(j1);
+      /* ② MRA-02 소매 돈버는 모델 (1월) — 폴더블8 6행 모두 인상
+         울트라 256G 60→260 / 512G 150→400 · Fold8 256G 140→240 / 512G 90→240 · Flip8 256G 60→260 / 512G 150→400 */
+      var j2 = polClone(src.DMRA02, 'JMRA02', 'MRA-02', 'MRA-02 소매 돈버는 모델 (1월)',
+        '37K 이상 · 용량(256G/512G) 구분 · 폴더블8 256G 260·512G 400(울트라·플립8) / Fold8 256G·512G 240 · 직전개통 180일 이내 기변 미지급 · 녹색 표기(S26 Ultra·Plus·S26)는 모델 배치 순서만 변경', '1/1~');
+      polSetRow(j2, '갤럭시 Z 폴드8 울트라 256G', '37K', [0, 260, 260]);
+      polSetRow(j2, '갤럭시 Z 폴드8 울트라 512G', '37K', [0, 400, 400]);
+      polSetRow(j2, '갤럭시 Z 폴드8 256G', '37K', [0, 240, 240]);
+      polSetRow(j2, '갤럭시 Z 폴드8 512G', '37K', [0, 240, 240]);
+      polSetRow(j2, '갤럭시 Z 플립8 256G', '37K', [0, 260, 260]);
+      polSetRow(j2, '갤럭시 Z 플립8 512G', '37K', [0, 400, 400]);
+      list.push(j2);
+      /* ③ MRA-02-01 돈버는 요금할인 — 12월 표와 같은 금액 */
+      list.push(polClone(src.DMRA0201, 'JMRA0201', 'MRA-02-01', 'MRA-02-01 소매 돈버는 요금할인 모델 (1월)',
+        '요금할인(선약)만 · 90K 이상 · 12월 표와 같은 금액(변동 없음) · 적색 2종(S25(Plus/Ultra)·S25 FE)은 2월 미운영 예정', '1/1~'));
+      /* ④ MRA-03 소매 ARPU UP — 12월 표와 같은 금액 (120K · MNP·기변 30 / 010 미지급) */
+      list.push(polClone(src.DMRA03, 'JMRA03', 'MRA-03', 'MRA-03 소매 ARPU UP (1월)',
+        '120K 이상 · 번호이동·기기변경만 (010 미지급) · 12월 표와 같은 금액 · 적색 3종(폴드7·플립7·S25(Plus/Ultra))은 2월 미운영 예정', '1/1~'));
+      /* ⑤ MRA-04 소매 활력 — 12월 표와 같은 금액 · G56·폼폼푸린 빠짐 */
+      var j4 = polClone(src.DMRA04, 'JMRA04', 'MRA-04', 'MRA-04 소매 활력 (1월)',
+        '단말할인·요금할인 공통 · 모델별 요금제 구간 · 12월 표와 같은 금액 · G56·폼폼푸린 빠짐 · MBA-06 지급 회선 미지급 · 적색 6종(폴드7·플립7·S25(Plus/Ultra)·S25 FE·A36·Jump4)은 2월 미운영 예정', '1/1~');
+      drop(j4, ['모토로라 G56 5G', '폼폼푸린 키즈폰']);
+      list.push(j4);
+      /* ⑥ MRA-05 장기 사용 고객 기변 활성화 (1월 신설 — 12월 표에는 없던 정책, 11월 MRA-04 와 다른 표)
+         · 요금할인(선약) + 기기변경 + 직전개통 24개월(730일) 초과 기변 · 90K 이상 · 010·MNP 미지급
+         · 회선 181일·요금제 121일 유지 · 아이폰18·폴더블8·S26 계열 100 / 나머지 50 */
+      list.push({ id: 'JMRA05', code: 'MRA-05', name: 'MRA-05 장기 사용 고객 기변 활성화 (1월)',
+        period: '1/1~', shape: 'segRow', seg: '90K', types: POL_TYPES,
+        note: '요금할인(선약) + 기기변경 + 장기고객(직전개통 24개월(730일) 초과) · 90K 이상 · 회선 181일·요금제 121일 유지 · 010·MNP 미지급 · 적색 모델은 2월 미운영 예정',
+        rows: [
+          sRow('아이폰 18 프로·프로 맥스', M.ip18, '90K', [0, 0, 100]),
+          sRow('갤럭시 Z 폴드8(울트라)', M.fold8u.concat(M.fold8), '90K', [0, 0, 100]),
+          sRow('갤럭시 Z 플립8', M.flip8, '90K', [0, 0, 100]),
+          sRow('갤럭시 S26·S26+·S26 울트라(NEW)', M.s26.concat(M.s26p, M.s26u), '90K', [0, 0, 100]),
+          sRow('아이폰 17·17 프로·17 프로 맥스(NEW)', M.ip17, '90K', [0, 0, 50]),
+          sRow('아이폰 Air', M.air, '90K', [0, 0, 50]),
+          sRow('갤럭시 Z 폴드7', M.fold7, '90K', [0, 0, 50]),
+          sRow('갤럭시 Z 플립7', M.flip7, '90K', [0, 0, 50]),
+          sRow('갤럭시 S25 엣지', M.edge25, '90K', [0, 0, 50]),
+          sRow('갤럭시 S25·S25+·S25 울트라', M.s25, '90K', [0, 0, 50]),
+          sRow('갤럭시 S26 FE', M.s26fe, '90K', [0, 0, 50]),
+          sRow('아이폰 17e', M.ip17e, '90K', [0, 0, 50]),
+          sRow('갤럭시 S25 FE', M.s25fe, '90K', [0, 0, 50])
+        ] });
+      /* ⑦ MBA-02-01 SIMple 후불 (1월)
+         · 61K 250/200 → 270/220 (파란 글씨 인상) · 55K 구간 없어짐
+         · 120K 400/350 · 110K 380/330 · 90K 350/300 · 69K 300/250 · 37K 180/50 은 12/16~ 표와 같다 */
+      var j02 = polClone(src.DMBA02_1216, 'JMBA02', 'MBA-02-01', 'MBA-02-01 SIMple 후불 (1월)',
+        '1월 개통~ · 중고신규·중고MNP + 요금할인(선약)만 · 181일 유지 · 120K 400/350 · 110K 380/330 · 90K 350/300 · 69K 300/250 · 61K 270/220(250/200→인상) · 37K 180/50 · 55K 구간 없어짐 · 12·24개월 약정 판매 건에 표 적용 · 무약정은 건당 30K 별도(표 미적용)', '1/1~');
+      j02.segs = ['120K', '110K', '90K', '69K', '61K', '37K'];
+      j02.rows[0].v = { '120K': [400, 350], '110K': [380, 330], '90K': [350, 300], '69K': [300, 250], '61K': [270, 220], '37K': [180, 50] };
+      list.push(j02);
+      /* ⑧ MBA-02-02 SIMple 후불 결합 (1월) — 12/16~ 표와 같은 금액 (인터넷 포함 150 / 무무결합 100) */
+      list.push(polClone(src.DMBA0202_1216, 'JMBA0202', 'MBA-02-02', 'MBA-02-02 SIMple 후불 결합 활성화 (1월)',
+        '1월 개통~ · 중고 결합 시 추가 · 개통일 포함 365일 유지 · 인터넷 포함 결합 69K·37K 각 150 / 무무결합(외국인 친구사이 포함) 69K·37K 각 100 (12/16~ 표와 같음)', '1/1~'));
+      /* ⑨ MBA-04-01 추가지원금 전산 등록 활성화 (소매) (1월) — 12월은 적용하지 않았고 1월부터 다시 적용
+         · 37K 이상 · 요금할인(선약) · 대상 단말 MRA-01 전 모델
+         · 추가지원금 3만원 이상 10 / 10만원 이상 50 (파란 글씨) — 010·MNP·기변 각각 */
+      list.push({ id: 'JMBA0401', code: 'MBA-04-01', name: 'MBA-04-01 추가지원금 전산 등록 활성화 (소매) (1월)',
+        period: '1/1~', shape: 'grid', segs: ['10만', '3만'], types: POL_TYPES,
+        note: '요금할인(선약) 전용 · 37K 이상 · MRA-01 전 모델 · 추가지원금 10만원 이상 50 / 3만원 이상 10 (12월은 미적용, 1월부터 다시 적용 — 11월 표의 8만↑ 30 / 3만↑ 10과 금액이 다르다)',
+        rows: [
+          gRow('MRA-01 전 모델 (추가지원금)', [''], { '10만': [50, 50, 50], '3만': [10, 10, 10] })
+        ] });
+      /* ⑩ MBA-05 010 결합 활성화 (1월) — 12/16~ 표와 같은 금액 (24개월 약정) */
+      list.push(polClone(src.DMBA05_1216, 'JMBA05', 'MBA-05', 'MBA-05 010 결합 활성화 (1월)',
+        '1월 개통~ · 010 신규 + 결합 · 24개월 약정 · 270일 유지 · 인터넷 포함 결합 69K 150 / 37K 100 · 무무결합(외국인 친구사이 포함) 69K 100 / 37K 100 (12/16~ 표와 같음)', '1/1~'));
+      /* ⑪ MBA-06 키즈 생애첫폰 활성화 (도소매) (1월) ← 12월 MBA-07
+         · 12월과 같은 조건(키즈28·38 · 010 신규 · 24개월 약정 · 요금할인 · 추가지원금 이상 · 181일 유지)
+         · 폼폼푸린 키즈폰 빠짐 (12월 340) · 금액·추가지원금 기준은 12월과 같다
+         · 이 회선은 소매 활력(MRA-04)·도매 시장대응(MWA-05-01) 미지급 (12월 표의 MBA-04-01 미지급 문구는 1월 표에 없다) */
+      var j06 = polClone(src.DMBA07, 'JMBA06', 'MBA-06', 'MBA-06 키즈 생애첫폰 활성화 (도소매) (1월)',
+        '키즈28·38 요금제 only · 010 신규 · 24개월 약정 · 요금할인 · 표의 추가지원금 금액 이상 입력 시 지급 · 181일 유지 · 이 회선은 소매 활력(MRA-04)·MWA-05-01(도매 시장대응) 미지급 · 적색 2종(A36·Jump4)은 2월 미운영 예정 · 폼폼푸린 빠짐', '1/1~');
+      drop(j06, ['폼폼푸린 키즈폰']);
+      list.push(j06);
+      /* ⑫ MBA-03-01 2nd Device 연계 (1월)
+         · 전 요금제 기본(010 10 / MNP 10 위치류 한정 / 기변 10) 은 12월과 같다
+         · 모델별: 워치7 40·44mm · 탭 S10 FE Plus 5G NEW 빠짐(12월 적색) · 탭 A11+ NEW 290→310 (파란 글씨 인상)
+         · 적색 2종(워치8 40mm 340 · 워치8 44mm 330)은 2월 미운영 예정 */
+      list.push(polClone(src.DMBA0301B, 'JMBA0301B', 'MBA-03-01', 'MBA-03-01 2nd Device 연계 — 전 요금제 기본 (1월)',
+        '2ND Device 전 모델 · 전 요금제(12·24개월 약정) · 010 10 / MNP 10(위치류 한정) / 기변 10 · 아래 모델별 금액과 더해집니다', '1/1~'));
+      var j0301 = polClone(src.DMBA0301, 'JMBA0301', 'MBA-03-01', 'MBA-03-01 2nd Device 연계 — 모델별 (①삼성 · ②Apple) (1월)',
+        '연계단말 모바일 전 유형 · 24개월 약정 한정 · 181일 유지 · 연계 1회선당 1회선 · 탭 A11+ NEW 290→310(인상) · 워치7 40·44mm·탭 S10 FE Plus 5G NEW 빠짐 · Apple Watch SE 3 코드 두 가지(AWNSE3C 50 · AWSE3C 210) · 적색 2종(워치8 40·44mm)은 2월 미운영 예정', '1/1~');
+      drop(j0301, ['갤럭시 워치7 40mm', '갤럭시 워치7 44mm', '갤럭시 탭 S10 FE Plus 5G NEW']);
+      for (i = 0; i < j0301.rows.length; i++) if (j0301.rows[i].name === '갤럭시 탭 A11+ NEW') j0301.rows[i].v = [310, 0];
+      list.push(j0301);
+      return list;
+    })(),
+    /* 1월 MRA-00-01 포인트표 (무선·유선 Point)
+       · 상품 기본 120K 2.0 / 110K 1.5 / 90K 1.2 / 61K 0.8 / 37K 0.5 (12월과 같다)
+       · 가점: iPhone Air·갤럭시 S25 엣지 90K↑ MNP 2.5P·기변 2.0P / MNP 개통(에어·엣지 제외) 37K↑ 1.5P(1.0→인상)
+              AIP18P,PM·폴더블8·S26(Plus,Ultra)(NEW) 110K↑ 010 1.0P·기변 1.0P / iPhone 17P,PM 90K↑ 기변 0.5P
+              iPhone 17e·S25 FE 61K↑ 기변 1.0P / 시나모롤 키즈폰 37K↑ 010 1.5·MNP 0.5·기변 1.5
+              레드미 노트 14 5G·모토로라 엣지70·g77 37K↑ 010 1.0·기변 1.0 (G56 없음)
+       · 기타 SIM(010/MNP): 90K 010 0.9·MNP 1.4 / 61K 0.7·1.2 / 37K 0.2·0.5 (55K 없어짐 · 기변 없음)
+             2nd Device 개통: 010 0.2P 만 (MNP·기변 없음)
+       · 유선 Point 는 12월 표와 같은 값 (에센스 1.5/0.2 · 베이직 1.0/0.2 · 슬림 0.8/0.1 · TV 모든G 1.2/0.7/0.2 · TV 에센스 0.5/0.3/0.1 ·
+         선불인터넷 0.5/0.3/0.2 · M+I 3.5/1.7 · U+I 2.0/1.0 · 원스톱 +1.0) */
+    points: {
+      second: 0.2,
+      base: { '120K': 2.0, '110K': 1.5, '90K': 1.2, '61K': 0.8, '37K': 0.5 },
+      bonus: {
+        airEdgeMnp: 2.5, airEdgeMove: 2.0, mnp: 1.5,
+        flag010: 1.0, flagMove: 1.0, ip17pmMove: 0.5, feMove: 1.0,
+        kid010: 1.5, kidMnp: 0.5, kidMove: 1.5,
+        budget010: 1.0, budgetMove: 1.0
+      },
+      sim: { '90K': [0.9, 1.4], '61K': [0.7, 1.2], '37K': [0.2, 0.5] },
+      wired: {
+        inEss: [1.5, 0.2], inBasic: [1.0, 0.2], inSlim: [0.8, 0.1],
+        tvAllG: [1.2, 0.2], tvEss: [0.5, 0.1], combMI: [3.5, 1.7],
+        tvAllGAdd: [0.7, 0], tvEssAdd: [0.3, 0],
+        prepEss: [0.5, 0], prepBasic: [0.3, 0], prepSlim: [0.2, 0],
+        combUI: [2.0, 1.0]
+      }
+    },
+    /* 자동 계산에는 쓰지 않고 정책표 탭에 참고로 정리해 두는 1월 표들 */
+    extras: [
+      { code: 'MRA-00-01', title: 'MRA-00-01 정책 운영 테이블 (소매 · 인프라 기본)',
+        note: '2027-01-01 개통~ · 소매 · 24개월 약정 · 단말할인·요금할인 · 단위 천원(VAT 포함) · 가로 유선 P(10↑~1200↑) × 세로 무선 P(30↑~4000↑) · 12월 표에 없던 225↑~1200↑ 칸과 1250↑~4000↑ 줄이 늘었다 · 급여명세서 매장 MRA-00-01 합산에 2027-01 급여분부터 이 표를 쓴다',
+        kind: 'mraOps' },
+      { code: 'MRA-00-02', title: 'MRA-00-02 소매 대리점 인프라_매출성장지표',
+        note: '2027-01-01 개통~ · 당월 1차 정산 후 M+4개월 유지율을 반영한 최종 조정 정산 예정 · 자동 계산에는 쓰지 않는다 (참고 표)',
+        tables: [
+          { title: '지표별 점수 산정 — 110K 이상 초이스 유지율', head: ['지표 항목', '40P', '45P', '50P', '55P', '60P', '65P', '70P', '75P', '80P'],
+            rows: [['110K 이상 초이스 유지율', '55%', '60%', '65%', '70%', '75%', '80%', '85%', '90%', '95%']] },
+          { title: '유지율 기준 (고가/중가 모델별)', head: ['구분', '기준'],
+            rows: [
+              ['100만원 이상 고가 단말', '110K 이상 초이스 유지 시 포인트 부여'],
+              ['90만원 이상 중가 단말', '90K 이상 초이스 유지 시 포인트 부여 (S25 FE, AIP17E)']
+            ] },
+          { title: '지표별 지급 포인트', head: ['지표 항목', '5P', '10P', '지급 조건'],
+            rows: [
+              ['필수팩 유지율', '50%', '55%', 'M+3개월 차 유지'],
+              ['캐치콜 플러스류 유지율', '50%', '55%', 'M+4개월 차 유지'],
+              ['365폰케어 유지율', '50%', '55%', 'M+3개월 차 유지'],
+              ['제휴카드+상조 유지율', '18%', '23%', 'M+3개월 차 유지'],
+              ['중고 단말 반납(리본, 민팃)', '매장 평균 10건 이상 반납 시 5P 지급', '', '']
+            ] },
+          { title: '매출성장지표 포인트 합산 등급별 최종 지급액 (모수 실적 건당 · 천원)', head: ['등급', '55P↑', '65P↑', '75P↑', '85P↑', '95P↑', '105P↑', '115P↑', '125P↑'],
+            rows: [['모수 실적 건당 지급', '10', '15', '20', '25', '30', '35', '40', '45']] }
+        ] },
+      { code: 'MBA-01', title: 'MBA-01 부가서비스/KT구독 활성화정책',
+        note: '2027-01-01~ · 당월 부가서비스 신규가입 건당 지급(당월 지급 · M+3 월말 기준 미유지 시 지급조정) · M+6 추가지급은 M+6 유지 후 지급 · 해지 후 재가입 건 미지급 · 단가표 내 차감 형식 부가서비스 정책 운영 적발 시 해당 대리점 지급 제외(당월 소급, 2차점 포함) · 단위 천원 · 적색 상품(필수팩L·필수팩 · 필수팩 M1 · 필수팩 슬림/S2 PL2458166)은 2월 정책 미운영 예정 · 무선 리베이트 자동 계산에는 넣지 않는다(참고 표 — 직접 입력)',
+        head: ['구분', '상품명', '상품코드', '이용요금', 'M+3 소매', 'M+3 도매/온라인', 'M+6 소매', 'M+6 도매/온라인'],
+        rows: [
+          ['부가서비스', '필수팩L, 필수팩', 'PL245T323, PL26AR892', '9.9K', '15', '25', '-', '-'],
+          ['부가서비스', '필수팩 M1', 'PL2463340', '6.9K', '10', '20', '-', '-'],
+          ['부가서비스', '필수팩 라이트', 'PL26AR893', '4.9K', '7', '10', '-', '-'],
+          ['부가서비스', '필수팩 슬림 / S2', 'PL244Q125, PL2458166', '3.9K', '5', '5', '-', '-'],
+          ['부가서비스', '001 FREE, 001 글로벌Free', 'SHAR001IT, PL255R675', '5.5K / 7.7K', '10', '15', '-', '-'],
+          ['부가서비스', '듀얼번호', '모회선: PL2266A846, 듀얼번호: PL226T119', '8.8K', '20', '20', '-', '-'],
+          ['부가서비스', '캐치콜플러스', 'CHCALRCC1', '0.8K', '-', '-', '5', '5'],
+          ['KT 구독팩', '디즈니플러스 스탠다드류', 'PL247I491, PL259Q400, PL259T408', '9.9K', '7', '10', '5', '-'],
+          ['KT 구독팩', '디즈니플러스 프리미엄류', 'PL247I494, PL259Q401, PL259T411', '13.9K', '15', '20', '10', '-'],
+          ['KT 구독팩', '티빙 베이직류', 'PL241N552, PL258Q203, PL259Q390', '9.5K', '7', '10', '5', '-'],
+          ['KT 구독팩', '티빙 스탠다드류', 'PL241N554, PL258Q211, PL259Q391', '13.5K', '15', '20', '10', '-'],
+          ['KT 구독팩', '티빙 프리미엄류', 'PL241N555, PL258Q212, PL259Q392', '17K', '15', '20', '10', '-'],
+          ['KT 구독팩', '유튜브 프리미엄 (라이트) 메가MGC커피', 'PL25BC664', '8.5K', '10', '10', '5', '-'],
+          ['KT 구독팩', '유튜브 프리미엄 생활구독, 스타벅스, 메가MGC커피', 'PL25BO728, PL25BO725, PL25BO734', '14.9K', '15', '20', '10', '-'],
+          ['KT 구독팩', '유튜브 프리미엄 롯데시네마', 'PL25BO731', '27.9K', '15', '20', '10', '-'],
+          ['KT 구독팩', '딥엘 인디비주얼', 'PL254G426', '9.9K', '7', '10', '5', '-'],
+          ['KT 구독팩', '모아진(국내해외매거진무제한)', 'PL24AU912', '13K', '15', '20', '10', '-'],
+          ['KT 구독팩', '윈디 프리미엄 Lite', 'PL24B5953', '9K', '7', '10', '5', '-'],
+          ['KT 구독팩', '윈디 프리미엄', 'PL24B5952', '16.5K', '15', '20', '10', '-'],
+          ['Google AI', '플러스류(400GB)', 'PL266U305', '7.5K', '7', '10', '5', '-'],
+          ['Google AI', '플러스류(2TB)', 'PL266U306', '11.9K', '15', '20', '10', '-'],
+          ['Google AI', '프로류(5TB)', 'PL2676379, PL2678390, PL2678397', '29.0K', '15', '20', '10', '-']
+        ] },
+      { code: 'MBA-02-03', title: 'MBA-02-03 SIMple 후불 정책_CAPA',
+        note: '2027-01-01~ · 010 · 12/24개월 약정 · 정지 기간 제외 365일 유지 시 지급 · 판매코드 G5204·G2982 개통 한정(중고개통 · SIM단독) · Grade 지급 대상 · 단위 천원 · 무선 리베이트 자동 계산에는 넣지 않는다(참고 표)',
+        head: ['구분', '50건 이상', '100건 이상', '200건 이상'],
+        rows: [['자급제폰, 중고', '10', '20', '30']] },
+      { code: 'MBA-02-04', title: 'MBA-02-04 SIMple 선불 정책',
+        note: '2027-01-01~ · 010·MNP · 무약정 · 소매/도매/온라인 · 90일 유지 시 지급 · 단위 천원 · 참고 표',
+        head: ['구분', '요금제', '지급'],
+        rows: [['SIMple 선불', '충전(선불) 건당', '20']] },
+      { code: 'MBA-02-05', title: 'MBA-02-05 웰컴1,3,5_선불 정책',
+        note: '2027-01-01~ · 010 · 무약정 · 소매/도매/온라인 · 판매코드 G5205·G5201 개통 한정(중고개통 · SIM단독) · 개통 후 90일 이내 3.5만원 이상 미충전 시 지급 취소 · 단위 천원 · 참고 표',
+        head: ['구분', '요금제', '지급'],
+        rows: [
+          ['웰컴 선불 개통', '웰컴1_선불 (월 정액 35K)', '35'],
+          ['웰컴 선불 개통', '웰컴3_선불 (월 정액 45K)', '45'],
+          ['웰컴 선불 개통', '웰컴5_선불 (월 정액 55K)', '55'],
+          ['웰컴 선불 개통 후 후불 전환', '후불 개통 전환 대리점 지급 (웰컴 선불 → 외국인톡톡 명의변경 → 후불전환 010신규가입)', '50']
+        ] },
+      { code: 'MBA-03-02', title: 'MBA-03-02 Device 연계 정책',
+        note: '2027-01-01~ · 010 · 12·24개월 · 90K 이상 요금제 및 회선 개통일 포함 181일 유지 시 적용(단, 삼성초이스/디바이스초이스 요금제 개통 시 월말까지 요금제 유지) · 동일 명의·동일 월 개통건 한정(모바일 1건당 연계 단말 1건) · 단위 천원 · 무선 리베이트 자동 계산에는 넣지 않는다(참고 표 — 직접 입력)',
+        head: ['구분', '모델명', '①삼성', '②Apple'],
+        rows: [
+          ['Device 연계', 'SAMSUNG-CHOICE-BUDS-FE 버즈FE 1+1', '34', '-'],
+          ['Device 연계', 'APPLE-CHOICE-AIRPODS-3RD-MAGSAFE 에어팟 3세대', '-', '50']
+        ] }
+    ]
+  };
+
   /* v111 — 정책표 행 번호(__i)를 미리 매겨 둔다
      · 관리자가 고친 값(kt_policy_v1)의 열쇠가 '표 id|행 번호|구간|유형'이다.
        그런데 행 번호는 정책 계산표 창을 열어 그릴 때만 매겨져서, 창을 한 번도 안 연 기기에서는
        저장해 둔 고친 값이 계산에 걸리지 않았다(열쇠가 'undefined'). 표를 만들 때 미리 매긴다. */
   (function () {
-    var lists = [POLICY_DEFAULT.rebate, POLICY_DEC.rebate], i, j;
+    var lists = [POLICY_DEFAULT.rebate, POLICY_DEC.rebate, POLICY_JAN.rebate], i, j;
     for (i = 0; i < lists.length; i++) {
       for (j = 0; j < lists[i].length; j++) polRowIndex(lists[i][j]);
     }
@@ -11556,6 +11789,13 @@
 
   function polDec(id) {
     var list = POLICY_DEC.rebate, i;
+    for (i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  /* v114 — 1월 표(POLICY_JAN)에서 정책 찾기 */
+  function polJan(id) {
+    var list = POLICY_JAN.rebate, i;
     for (i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return null;
   }
@@ -12158,12 +12398,17 @@
     /* v102 — 과거 장부(정산 이관)와 2026-11 이전 개통분은 포인트를 계산하지 않는다 (리베이트와 같은 기준)
        · 정산 이관 건은 그 달의 포인트표를 알 수 없고, 11월 이전 개통분에는 MRA-00-01 포인트가 없었다 */
     if (isArchiveRec(rec) || iso < POINT_FROM) return out;
-    var isDec = iso >= POINT_DEC_FROM;      // v101 — 12월 표(12/1~) 적용 구간
+    var isDec = iso >= POINT_DEC_FROM;      // v101 — 12월 표(12/1~) 적용 구간 (1월도 그 위)
+    var isJan = iso >= POLICY_JAN_FROM;     // v114 — 1월 표(2027-01-01~)
     var slots = typeSlots(rec.개통유형 || '');
     var wtype = slots.w || '';
     var conds = condList(rec.특수조건);
     var plan = planForPolicy(rec);
-    var P = POLICY_DEFAULT.points;
+    /* v114 — 1월 표는 무선 가점·SIM·2ND 값이 달라 1월 표(POLICY_JAN.points)와 열쇠('jan|…')를 따로 쓴다
+       (관리자가 12월 표에서 고친 포인트가 1월 칸에 걸리지 않는다) */
+    var P = isJan ? POLICY_JAN.points : POLICY_DEFAULT.points;
+    var jp = isJan ? 'jan|' : '';
+    function polPt(key, fallback) { return polPoint(jp + key, fallback); }
     var i;
     function add(label, v, detail) {
       if (!v) return;
@@ -12172,7 +12417,21 @@
     }
     if (wtype === '2ND') {
       // 2ND(세컨드 디바이스) — MRA-00-01 포인트만 010 기준으로 인정 (요금제 구간과 무관)
-      add('MRA-00-01 2ND(010 기준)', polPoint('second', P.second), '세컨드 디바이스 · 010 기준');
+      /* v114 — 2월부터 적색 표기 2ND 모델(워치8 40·44mm)은 미운영 → 포인트도 0 (그 전에는 policyOffName 이 '') */
+      if (!policyOffName(rec)) {
+        add('MRA-00-01 2ND(010 기준)', polPt('second', P.second), '세컨드 디바이스 · 010 기준' + (isJan ? ' · 1월 표' : ''));
+      }
+    } else if (isJan && WIRELESS_TYPES.indexOf(wtype) >= 0 && isSimRec(rec)) {
+      /* v114 — 1월 표 SIM(010/MNP) '기타'
+         · 90K↑ 010 0.9P · MNP 1.4P / 61K↑ 0.7P · 1.2P / 37K↑ 0.2P · 0.5P · 기변 없음 · 55K 없어짐 */
+      var simSegKeyJ = segFor(plan, ['90K', '61K', '37K']);
+      var simColJ = wtype === '번호이동' ? 'MNP' : (wtype === '신규가입' ? '010' : '');
+      out.seg = plan; out.segKey = simSegKeyJ;
+      if (simColJ && simSegKeyJ) {
+        var simDefJ = (P.sim && P.sim[simSegKeyJ]) || [0, 0];
+        add('MRA-00-01 SIM(' + simColJ + ')', polPt('sim|' + simSegKeyJ + '|' + simColJ, simDefJ[simColJ === 'MNP' ? 1 : 0]),
+          simSegKeyJ + ' 이상 · SIM · ' + simColJ + ' · 1월 표');
+      }
     } else if (isDec && WIRELESS_TYPES.indexOf(wtype) >= 0 && isSimRec(rec)) {
       /* v101 — SIM(010/MNP) 개통은 12월 표 '기타' 행만 준다(상품 기본 포인트 없음)
          · 55K↑ 010 0.5P · MNP 1.0P / 37K↑ 010 0.2P · MNP 0.5P · 기변은 표에 없음 */
@@ -12181,76 +12440,121 @@
       out.seg = plan; out.segKey = simSegKey;
       if (simCol && simSegKey) {
         var simDef = (P.sim && P.sim[simSegKey]) || [0, 0];
-        add('MRA-00-01 SIM(' + simCol + ')', polPoint('sim|' + simSegKey + '|' + simCol, simDef[simCol === 'MNP' ? 1 : 0]),
+        add('MRA-00-01 SIM(' + simCol + ')', polPt('sim|' + simSegKey + '|' + simCol, simDef[simCol === 'MNP' ? 1 : 0]),
           simSegKey + ' 이상 · SIM · ' + simCol);
       }
     } else if (WIRELESS_TYPES.indexOf(wtype) >= 0 && plan >= 37000 && !policyOffName(rec)) {
-      /* v101 — 12월은 적색 모델도 표대로 포인트를 준다(policyOffName 이 2027-01-01 부터만 잡는다). */
       var segKey = segFor(plan, ['120K', '110K', '90K', '61K', '37K']);
       out.seg = plan; out.segKey = segKey;
-      add('무선 상품 기본', polPoint('base|' + segKey, P.base[segKey] || 0), segKey + ' 이상 · ' + wtype);
-      var isAir = !!polFindRow(polById('MRA01'), rec.기종, []);
-      var airRow = polFindRow(polById('MRA01'), rec.기종, []);
-      isAir = !!(airRow && (airRow.match || []).indexOf('아이폰에어') >= 0);
-      /* v86 — MRA-01 에 맞은 행 하나를 미리 찾아 둔다 (플래그십·키즈·가점을 모두 이 행으로 가린다) */
-      var r17 = polFindRow(polById('MRA01'), rec.기종, []);
-      var age = ageAt(rec.생년월일, iso);
-      var yDum = o.yDum || (age >= 0 && age <= 34);
-      // 스쿨덤 · Y덤 가점 (11/19~11/30) — v101: 12월 표에 이 행이 없어 12월 건에는 붙이지 않는다
-      if (!isDec && yDum && iso >= '2026-11-19') {
-        add('스쿨덤·Y덤 가점', polPoint('bonus|school', P.bonus.school),
-          (o.yDum ? '직접 체크' : '만 ' + age + '세 (Y덤)') + ' · 37K 이상');
-      }
-      if (isAir && plan >= 90000) {
-        if (wtype === '번호이동') add('iPhone Air 가점', polPoint('bonus|airMnp', P.bonus.airMnp), '90K 이상 · MNP');
-        else if (wtype === '기기변경') add('iPhone Air 가점', polPoint('bonus|airMove', P.bonus.airMove), '90K 이상 · 기변');
-      } else if (wtype === '번호이동') {
-        add('MNP 가점', polPoint('bonus|mnp', P.bonus.mnp), '37K 이상 · iPhone Air 제외');
-      }
-      // 플래그십 가점 (11/5~) — v86: 11/27 표에 적힌 AIP18P·PM / 폴더블8류 / S26 행만
-      if (r17 && r17.flag && plan >= 110000 && iso >= '2026-11-05') {
-        if (wtype === '신규가입') add('플래그십 가점', polPoint('bonus|flag010', P.bonus.flag010), '110K 이상 · 010');
-        else if (wtype === '기기변경') add('플래그십 가점', polPoint('bonus|flagMove', P.bonus.flagMove), '110K 이상 · 기변');
-      }
-      /* v86 — 포인트표의 'iPhone 17P·17PM'은 프로·프로맥스만 (기본 아이폰 17 은 해당 없음)
-         · 기종이 코드(AIP17P·AIP17PM)로 적혔거나 용량이 붙어도 놓치지 않게 행으로 먼저 보고,
-           기본 17 이면 뺀다 */
-      var is17pm = !!(r17 && (r17.match || []).indexOf('아이폰17프로') >= 0) &&
-        !modelIs(rec.기종, ['아이폰17', 'aip17', 'ip17']);
-      if (is17pm && plan >= 90000 && wtype === '기기변경') {
-        add('iPhone 17P·17PM 가점', polPoint('bonus|ip17pmMove', P.bonus.ip17pmMove), '90K 이상 · 기변');
-      }
-      var isFeRow = !!(r17 && ((r17.match || []).indexOf('아이폰17e') >= 0 || (r17.match || []).indexOf('갤럭시s25fe') >= 0));
-      if (isFeRow && plan >= 61000 && wtype === '기기변경') {
-        add('17e·S25 FE 가점', polPoint('bonus|feMove', P.bonus.feMove), '61K 이상 · 기변');
-      }
-      var isKid = !!(r17 && (r17.match || []).indexOf('시나모롤') >= 0);
-      if (isKid && plan >= 37000) {
-        if (wtype === '신규가입') add('시나모롤 키즈폰', polPoint('bonus|kid010', P.bonus.kid010), '37K 이상 · 010');
-        else if (wtype === '번호이동') add('시나모롤 키즈폰', polPoint('bonus|kidMnp', P.bonus.kidMnp), '37K 이상 · MNP');
-        else if (wtype === '기기변경') add('시나모롤 키즈폰', polPoint('bonus|kidMove', P.bonus.kidMove), '37K 이상 · 기변');
-      }
-      /* v86 — 산리오캐릭터즈 키즈폰 (SM-A185NK-KP) 가점 : 37K↑ · 010/MNP/기변 각 0.5P */
-      var isSanrio = !!(r17 && (r17.match || []).indexOf('산리오캐릭터즈키즈폰') >= 0);
-      /* v101 — 12월 표의 산리오 가점은 (12/1~12/10) 한정 — 12/11 이후 개통 건에는 가점 없음 */
-      if (isSanrio && plan >= 37000 && (!isDec || iso <= POINT_DEC_SANRIO_UNTIL)) {
-        if (wtype === '신규가입') add('산리오 키즈폰', polPoint('bonus|sanrio010', P.bonus.sanrio010), '37K 이상 · 010');
-        else if (wtype === '번호이동') add('산리오 키즈폰', polPoint('bonus|sanrioMnp', P.bonus.sanrioMnp), '37K 이상 · MNP');
-        else if (wtype === '기기변경') add('산리오 키즈폰', polPoint('bonus|sanrioMove', P.bonus.sanrioMove), '37K 이상 · 기변');
-      }
-      var isBudget = !!(r17 && ((r17.match || []).indexOf('레드미노트14') >= 0 || (r17.match || []).indexOf('모토로라엣지70') >= 0 ||
-        (r17.match || []).indexOf('g77') >= 0 || (r17.match || []).indexOf('모토로라g565g') >= 0));
-      if (isBudget && plan >= 37000 && (wtype === '신규가입' || wtype === '기기변경')) {
-        add('레드미·모토 가점', polPoint('bonus|' + (wtype === '신규가입' ? 'budget010' : 'budgetMove'),
-          wtype === '신규가입' ? P.bonus.budget010 : P.bonus.budgetMove), '37K 이상 · ' + wtype);
+      add('무선 상품 기본', polPt('base|' + segKey, P.base[segKey] || 0), segKey + ' 이상 · ' + wtype + (isJan ? ' · 1월 표' : ''));
+      if (isJan) {
+        /* v114 — 1월 표 MRA-00-01 무선 가점 (소매 기본 판매 경로)
+           · iPhone Air·갤럭시 S25 엣지 90K↑ MNP 2.5P / 기변 2.0P
+           · MNP 개통(MRA-01 대상 전 모델, Air·S25 엣지 제외) 37K↑ 1.5P
+           · AIP18P,PM·폴더블8·S26(Plus,Ultra)(NEW) 110K↑ 010 1.0P·기변 1.0P
+           · iPhone 17P,17PM 90K↑ 기변 0.5P · iPhone 17e·S25 FE 61K↑ 기변 1.0P
+           · 시나모롤 키즈폰 37K↑ 010 1.5·MNP 0.5·기변 1.5 · 레드미 노트 14 5G·엣지70·g77 37K↑ 010 1.0·기변 1.0 */
+        var r17j = polFindRow(polJan('JMRA01'), rec.기종, []);
+        var mk17j = r17j ? (r17j.match || []) : [];
+        var isAirJ = mk17j.indexOf('아이폰에어') >= 0;
+        var isEdgeJ = mk17j.indexOf('갤럭시s25엣지') >= 0 || mk17j.indexOf('s25엣지') >= 0 || mk17j.indexOf('s25edge') >= 0;
+        var isAirEdge = !!(r17j && (isAirJ || isEdgeJ));
+        if (isAirEdge && plan >= 90000) {
+          if (wtype === '번호이동') add('iPhone Air·S25 엣지 가점', polPt('bonus|airEdgeMnp', P.bonus.airEdgeMnp), '90K 이상 · MNP');
+          else if (wtype === '기기변경') add('iPhone Air·S25 엣지 가점', polPt('bonus|airEdgeMove', P.bonus.airEdgeMove), '90K 이상 · 기변');
+        } else if (wtype === '번호이동' && r17j) {
+          add('MNP 가점', polPt('bonus|mnp', P.bonus.mnp), '37K 이상 · iPhone Air·S25 엣지 제외');
+        }
+        if (r17j && r17j.flag && plan >= 110000) {
+          if (wtype === '신규가입') add('플래그십 가점', polPt('bonus|flag010', P.bonus.flag010), '110K 이상 · 010');
+          else if (wtype === '기기변경') add('플래그십 가점', polPt('bonus|flagMove', P.bonus.flagMove), '110K 이상 · 기변');
+        }
+        var is17pmJ = !!(r17j && (r17j.match || []).indexOf('아이폰17프로') >= 0) &&
+          !modelIs(rec.기종, ['아이폰17', 'aip17', 'ip17']);
+        if (is17pmJ && plan >= 90000 && wtype === '기기변경') {
+          add('iPhone 17P·17PM 가점', polPt('bonus|ip17pmMove', P.bonus.ip17pmMove), '90K 이상 · 기변');
+        }
+        var isFeJ = !!(r17j && ((r17j.match || []).indexOf('아이폰17e') >= 0 || (r17j.match || []).indexOf('갤럭시s25fe') >= 0));
+        if (isFeJ && plan >= 61000 && wtype === '기기변경') {
+          add('17e·S25 FE 가점', polPt('bonus|feMove', P.bonus.feMove), '61K 이상 · 기변');
+        }
+        var isKidJ = !!(r17j && (r17j.match || []).indexOf('시나모롤') >= 0);
+        if (isKidJ && plan >= 37000) {
+          if (wtype === '신규가입') add('시나모롤 키즈폰', polPt('bonus|kid010', P.bonus.kid010), '37K 이상 · 010');
+          else if (wtype === '번호이동') add('시나모롤 키즈폰', polPt('bonus|kidMnp', P.bonus.kidMnp), '37K 이상 · MNP');
+          else if (wtype === '기기변경') add('시나모롤 키즈폰', polPt('bonus|kidMove', P.bonus.kidMove), '37K 이상 · 기변');
+        }
+        var isBudgetJ = !!(r17j && ((r17j.match || []).indexOf('레드미노트14') >= 0 ||
+          (r17j.match || []).indexOf('모토로라엣지70') >= 0 || (r17j.match || []).indexOf('g77') >= 0));
+        if (isBudgetJ && plan >= 37000 && (wtype === '신규가입' || wtype === '기기변경')) {
+          add('레드미·모토 가점', polPt('bonus|' + (wtype === '신규가입' ? 'budget010' : 'budgetMove'),
+            wtype === '신규가입' ? P.bonus.budget010 : P.bonus.budgetMove), '37K 이상 · ' + wtype);
+        }
+      } else {
+        /* v101 — 12월·11월 표 가점 (종전 그대로) */
+        var isAir = !!polFindRow(polById('MRA01'), rec.기종, []);
+        var airRow = polFindRow(polById('MRA01'), rec.기종, []);
+        isAir = !!(airRow && (airRow.match || []).indexOf('아이폰에어') >= 0);
+        /* v86 — MRA-01 에 맞은 행 하나를 미리 찾아 둔다 (플래그십·키즈·가점을 모두 이 행으로 가린다) */
+        var r17 = polFindRow(polById('MRA01'), rec.기종, []);
+        var age = ageAt(rec.생년월일, iso);
+        var yDum = o.yDum || (age >= 0 && age <= 34);
+        // 스쿨덤 · Y덤 가점 (11/19~11/30) — v101: 12월 표에 이 행이 없어 12월 건에는 붙이지 않는다
+        if (!isDec && yDum && iso >= '2026-11-19') {
+          add('스쿨덤·Y덤 가점', polPt('bonus|school', P.bonus.school),
+            (o.yDum ? '직접 체크' : '만 ' + age + '세 (Y덤)') + ' · 37K 이상');
+        }
+        if (isAir && plan >= 90000) {
+          if (wtype === '번호이동') add('iPhone Air 가점', polPt('bonus|airMnp', P.bonus.airMnp), '90K 이상 · MNP');
+          else if (wtype === '기기변경') add('iPhone Air 가점', polPt('bonus|airMove', P.bonus.airMove), '90K 이상 · 기변');
+        } else if (wtype === '번호이동') {
+          add('MNP 가점', polPt('bonus|mnp', P.bonus.mnp), '37K 이상 · iPhone Air 제외');
+        }
+        // 플래그십 가점 (11/5~) — v86: 11/27 표에 적힌 AIP18P·PM / 폴더블8류 / S26 행만
+        if (r17 && r17.flag && plan >= 110000 && iso >= '2026-11-05') {
+          if (wtype === '신규가입') add('플래그십 가점', polPt('bonus|flag010', P.bonus.flag010), '110K 이상 · 010');
+          else if (wtype === '기기변경') add('플래그십 가점', polPt('bonus|flagMove', P.bonus.flagMove), '110K 이상 · 기변');
+        }
+        /* v86 — 포인트표의 'iPhone 17P·17PM'은 프로·프로맥스만 (기본 아이폰 17 은 해당 없음)
+           · 기종이 코드(AIP17P·AIP17PM)로 적혔거나 용량이 붙어도 놓치지 않게 행으로 먼저 보고,
+             기본 17 이면 뺀다 */
+        var is17pm = !!(r17 && (r17.match || []).indexOf('아이폰17프로') >= 0) &&
+          !modelIs(rec.기종, ['아이폰17', 'aip17', 'ip17']);
+        if (is17pm && plan >= 90000 && wtype === '기기변경') {
+          add('iPhone 17P·17PM 가점', polPt('bonus|ip17pmMove', P.bonus.ip17pmMove), '90K 이상 · 기변');
+        }
+        var isFeRow = !!(r17 && ((r17.match || []).indexOf('아이폰17e') >= 0 || (r17.match || []).indexOf('갤럭시s25fe') >= 0));
+        if (isFeRow && plan >= 61000 && wtype === '기기변경') {
+          add('17e·S25 FE 가점', polPt('bonus|feMove', P.bonus.feMove), '61K 이상 · 기변');
+        }
+        var isKid = !!(r17 && (r17.match || []).indexOf('시나모롤') >= 0);
+        if (isKid && plan >= 37000) {
+          if (wtype === '신규가입') add('시나모롤 키즈폰', polPt('bonus|kid010', P.bonus.kid010), '37K 이상 · 010');
+          else if (wtype === '번호이동') add('시나모롤 키즈폰', polPt('bonus|kidMnp', P.bonus.kidMnp), '37K 이상 · MNP');
+          else if (wtype === '기기변경') add('시나모롤 키즈폰', polPt('bonus|kidMove', P.bonus.kidMove), '37K 이상 · 기변');
+        }
+        /* v86 — 산리오캐릭터즈 키즈폰 (SM-A185NK-KP) 가점 : 37K↑ · 010/MNP/기변 각 0.5P */
+        var isSanrio = !!(r17 && (r17.match || []).indexOf('산리오캐릭터즈키즈폰') >= 0);
+        /* v101 — 12월 표의 산리오 가점은 (12/1~12/10) 한정 — 12/11 이후 개통 건에는 가점 없음 (1월 표에는 산리오 가점 없음) */
+        if (isSanrio && plan >= 37000 && (!isDec || iso <= POINT_DEC_SANRIO_UNTIL)) {
+          if (wtype === '신규가입') add('산리오 키즈폰', polPt('bonus|sanrio010', P.bonus.sanrio010), '37K 이상 · 010');
+          else if (wtype === '번호이동') add('산리오 키즈폰', polPt('bonus|sanrioMnp', P.bonus.sanrioMnp), '37K 이상 · MNP');
+          else if (wtype === '기기변경') add('산리오 키즈폰', polPt('bonus|sanrioMove', P.bonus.sanrioMove), '37K 이상 · 기변');
+        }
+        var isBudget = !!(r17 && ((r17.match || []).indexOf('레드미노트14') >= 0 || (r17.match || []).indexOf('모토로라엣지70') >= 0 ||
+          (r17.match || []).indexOf('g77') >= 0 || (r17.match || []).indexOf('모토로라g565g') >= 0));
+        if (isBudget && plan >= 37000 && (wtype === '신규가입' || wtype === '기기변경')) {
+          add('레드미·모토 가점', polPt('bonus|' + (wtype === '신규가입' ? 'budget010' : 'budgetMove'),
+            wtype === '신규가입' ? P.bonus.budget010 : P.bonus.budgetMove), '37K 이상 · ' + wtype);
+        }
       }
     }
-    // 유선 포인트 (인터넷 · TV · 유무선 결합)
+    // 유선 포인트 (인터넷 · TV · 유무선 결합) — 1월 표도 12월 표와 같은 값 (열쇠만 jan| 로 따로)
     var ltype = slots.l || '';
     if (ltype) {
       var renew = wiredTypeRenew(ltype) ? 1 : 0;   // v28 — '인티 약갱'도 약정갱신으로 본다
       var lp = splitPlanValue(rec.요금제).l || '';
-      /* v101 — 유선 단독 기록인데 '선불 인터넷 에센스'처럼 무선/유선 칸 분리가 안 된 상품명도 12월 표로 읽는다 */
+      /* v101 — 유선 단독 기록인데 '선불 인터넷 에센스'처럼 무선/유선 칸 분리가 안 된 상품명도 12월·1월 표로 읽는다 */
       if (!lp && !wtype && isDec && /인터넷|와이파이|기가|TV|티비|지니/i.test(rec.요금제 || '')) lp = String(rec.요금제 || '');
       var chunks = lp ? lp.split('+') : [];
       var inKind = '', tvKind = '', k;
@@ -12268,34 +12572,34 @@
         }
       }
       var W = P.wired;
-      /* v101 — 12월 표의 '선불인터넷(12개월 약정) / 외국인 1년약정 인터넷프로모션' 행 (12/1 이후 건에만) */
+      /* v101 — 12월·1월 표의 '선불인터넷(12개월 약정) / 외국인 1년약정 인터넷프로모션' 행 */
       var prepaid = !!inKind && isDec && /선불|외국인/.test((rec.요금제 || '') + ' ' + (rec.개통유형 || '') + ' ' + (rec.특수조건 || ''));
       if (inKind && WIRED_IN_KINDS[inKind]) {
         var inSet = WIRED_IN_KINDS[inKind], inKey = prepaid ? inSet[1] : inSet[0];
         var inArr = W[inKey] || [0, 0];
         add(prepaid ? inSet[2] + ' (선불·외국인)' : inSet[2],
-          polPoint('wired|' + inKey + renew, inArr[renew]),
+          polPt('wired|' + inKey + renew, inArr[renew]),
           prepaid ? '선불·외국인 프로모션' : (renew ? '약정갱신' : '순신규'));
       }
-      /* v101 — TV: 12월 표는 순신규를 'TV기본 / TV추가'로 나눈다(TV 단품 = TV추가) */
+      /* v101 — TV: 12월·1월 표는 순신규를 'TV기본 / TV추가'로 나눈다(TV 단품 = TV추가) */
       if (tvKind) {
         var tvAdd = isDec && wiredTypeCanon(ltype) === 'TV 단품';
         var tvKey = tvKind === 'allG' ? (tvAdd ? 'tvAllGAdd' : 'tvAllG') : (tvAdd ? 'tvEssAdd' : 'tvEss');
         var tvArr = W[tvKey] || [0, 0];
         add((tvKind === 'allG' ? 'TV 모든G↑' : 'TV 에센스·플러스') + (tvAdd ? ' (TV추가)' : ''),
-          polPoint('wired|' + tvKey + renew, tvArr[renew]),
+          polPt('wired|' + tvKey + renew, tvArr[renew]),
           renew ? '약정갱신' : (tvAdd ? '순신규 · TV추가' : '순신규'));
       }
-      /* v101 — 결합: 12월 표는 M+I(+T) 와 U+I(+T)(SIM MNP+I)를 나눈다 */
+      /* v101 — 결합: 12월·1월 표는 M+I(+T) 와 U+I(+T)(SIM MNP+I)를 나눈다 */
       var uiRec = isDec ? (isSimMnpRec(rec) ? rec : mplusPartnerFor(rec)) : null;
       var isUI = !!(uiRec && isSimMnpRec(uiRec));
       var combKey = isUI ? 'combUI' : 'combMI', combArr = W[combKey] || [0, 0];
       var combLabel = isUI ? 'SIM MNP+유선 결합 U+I(+T)' : '무선+유선 결합 M+I(+T)';
       if (WIRELESS_TYPES.indexOf(wtype) >= 0 && inKind) {
-        add(combLabel, polPoint('wired|' + combKey + renew, combArr[renew]), renew ? '약정갱신 · 결합 120일↑' : '순신규 · 결합 120일↑');
+        add(combLabel, polPt('wired|' + combKey + renew, combArr[renew]), renew ? '약정갱신 · 결합 120일↑' : '순신규 · 결합 120일↑');
       } else if (!wtype && inKind && mplusPartnerFor(rec)) {
         // 같은 고객의 무선 건이 따로 등록된 경우 — 유선 건에서 1회만 결합 가점
-        add(combLabel, polPoint('wired|' + combKey + renew, combArr[renew]),
+        add(combLabel, polPt('wired|' + combKey + renew, combArr[renew]),
           (renew ? '약정갱신' : '순신규') + ' · 무선 건 따로 등록 · 결합 120일↑');
       }
       // v30 — 원스톱 체크: 유선 신규일 때 유선 포인트 +1.0P (메모 [원스톱] 또는 앱 항목)
@@ -12365,7 +12669,7 @@
     res.pointItems = pt.items;
     res.segKey = pt.segKey;
     res.seg = pt.seg;
-    /* v101 — 적색 표기 모델은 1월 정책·공시지원금 미운영 예정(2027-01-01~0원) — 12월은 표대로 포인트 지급 */
+    /* v114 — 적색 표기 모델은 2월 정책·공시지원금 미운영 예정(2027-02-01~0원) — 1월까지는 1월 표대로 계산 */
     var offNm = WIRELESS_TYPES.indexOf(wtype) >= 0 ? policyOffName(rec) : '';
     if (offNm) {
       res.off = offNm;
@@ -12382,7 +12686,8 @@
          · 금액 = 전 요금제 기본(010·MNP·기변 각 10) + 모델별 금액(삼성/Apple)   (단위 천원)
          · 2ND 는 도도매 차감 없음(POLICY_CUT['2ND'] 없음) — 표에 도도매 차감이 적혀 있지 않다 */
       if (!res.secondZero && iso >= MBA0301_FROM) {
-        var bPol = polDec('DMBA0301B'), mPol = polDec('DMBA0301');
+        var j2nd = iso >= POLICY_JAN_FROM;   // v114 — 1월 개통분부터 1월 MBA-03-01 표
+        var bPol = j2nd ? polJan('JMBA0301B') : polDec('DMBA0301B'), mPol = j2nd ? polJan('JMBA0301') : polDec('DMBA0301');
         /* 기본 10 은 010·MNP·기변 모두 같다. 기록에 유형이 적혀 있으면 그 칸을 본다(관리자가 고칠 수 있게) */
         var t2nd = /번호이동|mnp/i.test(String(rec.개통유형 || '') + ' ' + String(rec.특수조건 || '')) ? 'MNP'
           : (/신규|010/.test(String(rec.개통유형 || '') + ' ' + String(rec.특수조건 || '')) ? '010' : '기변');
@@ -12432,10 +12737,11 @@
        · MRA-00-01 포인트(res.points·res.pointItems)는 calcPoints 가 이미 그 달 표로 계산해 두었다. */
     if (rebatePending(rec)) {
       res.pending = true;
-      res.notes.push('1월 정책 표가 아직 없어 무선 리베이트를 0원으로 계산합니다 (MRA-00-01 포인트만 계산).');
+      res.notes.push('이 달(2027-02~) 정책 표가 아직 없어 무선 리베이트를 0원으로 계산합니다 (MRA-00-01 포인트만 계산).');
       return res;
     }
     var isDec = iso >= POLICY_DEC_FROM;   // v103 — 12월 표(12/1~) 구간
+    var isJan = iso >= POLICY_JAN_FROM;   // v114 — 1월 표(2027-01-01~) 구간
     var plan = planForPolicy(rec);
     // v19 — 50K 이상 + 만65세↑/만18세↓ 이면 61K 구간으로 올려 인정 (이유를 남긴다)
     if (planTier61(rec) && planMonthly(rec.요금제) < 61000) {
@@ -12469,18 +12775,22 @@
       if (disc !== '요금할인') {
         res.notes.push('중고 개통은 요금할인(선약)으로 개통해야 MBA-02 후불 정책이 인정됩니다.');
       } else {
-        var mba = isDec ? polDecByDate('DMBA02', 'DMBA02_1216', iso) : polById('MBA02');
+        var mba = isJan ? polJan('JMBA02') : (isDec ? polDecByDate('DMBA02', 'DMBA02_1216', iso) : polById('MBA02'));
         var segKey = mba ? segFor(plan, mba.segs) : '';
         var col = usedKey === '중고신규' ? '010' : 'MNP';
         if (segKey) {
           push(mba, mba.rows[0], segKey, col, 'MBA-02-01 SIMple 후불', segKey + ' 이상 · ' + col);
           if (conds.indexOf('중고결합') >= 0) {
-            var mb2 = isDec ? polDecByDate('DMBA0202', 'DMBA0202_1216', iso) : polById('MBA0202');
+            var mb2 = isJan ? polJan('JMBA0202') : (isDec ? polDecByDate('DMBA0202', 'DMBA0202_1216', iso) : polById('MBA0202'));
             var seg2 = mb2 ? segFor(plan, mb2.segs) : '';
             var row2 = polComboRowFor(mb2, conds);
             if (seg2 && row2) push(mb2, row2, seg2, '결합', 'MBA-02-02 SIMple 후불 결합', seg2 + ' 이상 · ' + row2.name);
-            /* v112 — 12/16~ 결합 표는 인터넷 포함 결합과 무무결합 금액이 다르다 — 어느 기준으로 잡혔는지 남긴다 */
-            if (iso >= POLICY_DEC16_FROM) {
+            /* v112 — 12/16~·1월 결합 표는 인터넷 포함 결합과 무무결합 금액이 다르다 — 어느 기준으로 잡혔는지 남긴다 */
+            if (isJan) {
+              res.notes.push(conds.indexOf('무무결합') >= 0
+                ? 'MBA-02-02 결합(1월)은 무무결합(외국인 친구사이 포함) 기준입니다 — 69K·37K 각 100,000원.'
+                : 'MBA-02-02 결합(1월)은 인터넷 포함 결합 기준입니다 — 69K·37K 각 150,000원. 무무결합(외국인 친구사이 포함)이면 100,000원입니다.');
+            } else if (iso >= POLICY_DEC16_FROM) {
               res.notes.push(conds.indexOf('무무결합') >= 0
                 ? 'MBA-02-02 결합(12/16~)은 무무결합(외국인 친구사이 포함) 기준입니다 — 69K·37K 각 100,000원.'
                 : 'MBA-02-02 결합(12/16~)은 인터넷 포함 결합 기준입니다 — 69K·37K 각 150,000원. 무무결합(외국인 친구사이 포함)이면 100,000원입니다.');
@@ -12491,6 +12801,101 @@
         }
       }
       res.notes.push('중고·자급제 개통은 MRA(기본·모델·활력·ARPU) 정책 대상이 아닙니다.');
+    } else if (isJan) {
+      /* =================================================================
+         v114 — 2027년 1월 표 (2027-01-01 개통~)  「1월 소매 정책」
+         · 1월 번호: MRA-01 · MRA-02 · MRA-02-01 · MRA-03(ARPU UP) · MRA-04(활력) · MRA-05(장기 사용 고객 기변 — 신설)
+                      MBA-02-01 · MBA-02-02 · MBA-04-01(다시 적용) · MBA-05 · MBA-06(키즈 생애첫폰) · MBA-03-01(2ND)
+         · 12월의 MBA-06(프리미엄 모델) · MBA-09(특화모델 iPhone Air) · MBA-11(키즈폰 신모델)은 1월 표에 없다
+         · 1월 표의 적색 표기 = 「2월 정책 및 공시지원금 미운영 예정」 → 1월은 표 금액대로 계산한다
+         · MBA-06 지급 회선은 소매 활력(MRA-04)·MWA-05-01(도매 시장대응) 미지급 (1월 표 3항)
+         ================================================================= */
+      var extraJ = Number(rec.추가지원금) || 0;
+      // MRA-01 소매 기본
+      var j1 = polJan('JMRA01');
+      var r1j = polFindRow(j1, rec.기종, conds);
+      var s1j = segFor(plan, j1.segs);
+      if (r1j && s1j) push(j1, r1j, s1j, typeKey, 'MRA-01 소매 기본', s1j + ' 이상 · ' + typeKey + ' · ' + r1j.name);
+      // MBA-06 키즈 생애첫폰 (도소매) — 키즈28·38 · 010 신규 · 요금할인 · 추가지원금 이상 (24개월 약정)
+      var mba6paid = false;
+      var j6 = polJan('JMBA06');
+      var rj6 = polFindRow(j6, rec.기종, conds);
+      if (rj6) {
+        if (!/키즈\s*(28|38)/.test(String(rec.요금제 || ''))) {
+          res.notes.push('MBA-06(키즈 생애첫폰)은 키즈28·키즈38 요금제에만 인정됩니다.');
+        } else if (wtype !== '신규가입') {
+          res.notes.push('MBA-06(키즈 생애첫폰)은 010 신규가입만 인정됩니다.');
+        } else if (disc !== '요금할인') {
+          res.notes.push('MBA-06(키즈 생애첫폰)은 요금할인(선약) 개통에만 인정됩니다.');
+        } else if (extraJ < (Number(rj6.need) || 0)) {
+          res.notes.push('MBA-06(키즈 생애첫폰)은 추가지원금 ' + fmtNum(rj6.need) + '원 이상 입력해야 인정됩니다 (지금 ' + fmtNum(extraJ) + '원).');
+        } else {
+          push(j6, rj6, j6.seg, '010', 'MBA-06 키즈 생애첫폰',
+            '키즈28·38 · 010 · 24개월 · 추가지원금 ' + fmtNum(extraJ) + '원 · ' + rj6.name);
+          mba6paid = true;
+        }
+      }
+      // MRA-02 돈버는 모델 (37K↑)
+      var j2 = polJan('JMRA02');
+      var rj2 = polFindRow(j2, rec.기종, conds);
+      if (rj2 && plan >= segValue(j2.seg)) push(j2, rj2, j2.seg, typeKey, 'MRA-02 돈버는 모델', j2.seg + ' 이상 · ' + typeKey + ' · ' + rj2.name);
+      // MRA-02-01 돈버는 요금할인 (요금할인 전용 · 90K↑)
+      if (disc === '요금할인') {
+        var j21 = polJan('JMRA0201');
+        var rj21 = polFindRow(j21, rec.기종, conds);
+        if (rj21 && plan >= segValue(j21.seg)) push(j21, rj21, j21.seg, typeKey, 'MRA-02-01 돈버는 요금할인', j21.seg + ' 이상 · ' + typeKey + ' · ' + rj21.name);
+      }
+      // MRA-04 소매 활력 — MBA-06 지급 회선이면 미지급
+      var j4 = polJan('JMRA04');
+      if (mba6paid) {
+        res.notes.push('MBA-06 지급 회선이라 소매 활력(MRA-04)·MWA-05-01(도매 시장대응)은 지급되지 않습니다 (1월 표 3항).');
+      } else {
+        var rj4 = polSegRowFor(j4, rec.기종, conds, plan);
+        if (rj4) push(j4, rj4, rj4.seg, typeKey, 'MRA-04 소매 활력', rj4.seg + ' 이상 · ' + typeKey + ' · ' + rj4.name);
+      }
+      // MRA-03 소매 ARPU UP — 120K · 번호이동·기기변경만 (010 미지급)
+      var j3 = polJan('JMRA03');
+      var rj3 = polFindRow(j3, rec.기종, conds);
+      if (rj3) {
+        if (wtype === '신규가입') res.notes.push('MRA-03(ARPU UP)은 번호이동·기기변경만 지급됩니다 (010 미지급).');
+        else if (plan < segValue(j3.seg)) res.notes.push('MRA-03(ARPU UP)은 120K 이상 요금제에만 인정됩니다 (지금 ' + fmtNum(plan) + '원).');
+        else push(j3, rj3, j3.seg, typeKey, 'MRA-03 ARPU UP', j3.seg + ' 이상 · ' + typeKey + ' · ' + rj3.name);
+      }
+      // MRA-05 장기 사용 고객 기변 활성화 (1월 신설) — 요금할인 + 기기변경 + 장기고객(24개월 초과) · 90K↑
+      if (disc === '요금할인' && wtype === '기기변경' && conds.indexOf('장기기변') >= 0) {
+        var j5 = polJan('JMRA05');
+        var rj5 = polFindRow(j5, rec.기종, conds);
+        if (rj5 && plan >= segValue(j5.seg)) push(j5, rj5, j5.seg, '기변', 'MRA-05 장기 사용 고객 기변', j5.seg + ' 이상 · 기변 · ' + rj5.name);
+      } else if (conds.indexOf('장기기변') >= 0 && disc !== '요금할인') {
+        res.notes.push('장기고객 기변(MRA-05)은 요금할인(선약) 개통에만 인정됩니다.');
+      }
+      // MBA-04-01 추가지원금 전산 등록 활성화 (소매) — 37K↑ · 요금할인 · MRA-01 전 모델 · 3만↑ 10 / 10만↑ 50
+      if (extraJ >= 30000) {
+        var j4a = polJan('JMBA0401');
+        if (disc === '요금할인' && r1j) {
+          var segAJ = extraJ >= 100000 ? '10만' : '3만';
+          push(j4a, j4a.rows[0], segAJ, typeKey, 'MBA-04-01 추가지원금 활성화',
+            '추가지원금 ' + fmtNum(extraJ) + '원 · ' + (segAJ === '10만' ? '10만원↑ 50' : '3만원↑ 10') + ' · ' + typeKey);
+        } else if (disc !== '요금할인') {
+          res.notes.push('추가지원금 활성화(MBA-04-01)는 요금할인(선약) 개통에만 인정됩니다.');
+        } else {
+          res.notes.push('MBA-04-01(추가지원금 활성화)은 MRA-01 대상 모델만 인정됩니다.');
+        }
+      }
+      // MBA-05 010 결합 활성화 — 010 신규 + 결합 (인터넷 포함 / 무무결합)
+      if (wtype === '신규가입' && conds.indexOf('중고결합') >= 0) {
+        var j5c = polJan('JMBA05');
+        var seg5j = j5c ? segFor(plan, j5c.segs) : '';
+        var row5j = polComboRowFor(j5c, conds);
+        if (seg5j && row5j) push(j5c, row5j, seg5j, '010', 'MBA-05 010 결합', seg5j + ' 이상 · 010 · ' + row5j.name);
+        res.notes.push(conds.indexOf('무무결합') >= 0
+          ? 'MBA-05 결합(1월)은 무무결합(외국인 친구사이 포함) 기준입니다 — 69K 100,000원 · 37K 100,000원.'
+          : 'MBA-05 결합(1월)은 인터넷 포함 결합 기준입니다 — 69K 150,000원 · 37K 100,000원. 무무결합(외국인 친구사이 포함)이면 69K 100,000원입니다.');
+      }
+      // MBA-03-02 Device 연계(버즈FE·에어팟3) — 자동 계산하지 않는 별도 정책
+      if (/버즈|에어팟|airpods|buds/i.test(String(rec.기종 || ''))) {
+        res.notes.push('MBA-03-02 Device 연계(버즈FE 1+1 34 · 에어팟 3세대 50)는 90K 이상 요금제·010·12/24개월·181일 유지 조건의 별도 정책입니다 — 정책표의 1월 참고 표를 보고 직접 입력하세요.');
+      }
     } else if (isDec) {
       /* =================================================================
          v103 — 12월 표 (2026-12-01 개통~)  「12월 소매 정책」
@@ -12853,7 +13258,58 @@
       }
       html += '</tbody></table></div>';
     }
+    if (polMonth === 'jan' && POLICY_JAN.extras && POLICY_JAN.extras.length) {
+      html += '<div class="pol-sec-head" style="margin-top:18px"><span class="pol-sec-title">📌 1월 참고 정책표 (자동 계산에 쓰이지 않는 표)</span>' +
+        '<span class="pol-sec-note">MRA-00-01 무선·유선 Point 는 ⭐ MRA 포인트 탭에서 1월 표로 봅니다 · 아래 표들은 참고용이며 무선 리베이트 자동 계산에는 들어가지 않습니다</span></div>';
+      html += renderPolExtras();
+    }
     $('polTables').innerHTML = html;
+  }
+
+  /* v114 — 1월 참고 정책표(인프라 운영 테이블 · 매출성장지표 · 부가서비스/KT구독 · CAPA · 선불 · Device 연계) */
+  function polRefTableHtml(head, rows) {
+    var h = '<div class="pol-table-wrap"><table class="pol-table"><thead><tr>';
+    for (var i = 0; i < head.length; i++) h += '<th>' + esc(head[i]) + '</th>';
+    h += '</tr></thead><tbody>';
+    for (var r = 0; r < rows.length; r++) {
+      h += '<tr>';
+      for (var c = 0; c < head.length; c++) {
+        h += '<td class="' + (c === 0 ? 'pd-dev' : 'pd-seg') + '" style="' + (c === 0 ? '' : 'color:#475569;white-space:nowrap') + '">' +
+          esc(rows[r][c] == null ? '' : rows[r][c]) + '</td>';
+      }
+      h += '</tr>';
+    }
+    return h + '</tbody></table></div>';
+  }
+  function renderPolExtras() {
+    var ex = POLICY_JAN.extras || [], html = '', i, j, r;
+    for (i = 0; i < ex.length; i++) {
+      var e = ex[i];
+      html += '<div class="pol-sec-head"><span class="pol-sec-title">' + esc(e.code + ' · ' + e.title) + '</span>' +
+        '<span class="pol-sec-note">' + esc(e.note || '') + ' · 단위 천원</span></div>';
+      if (e.kind === 'mraOps') {
+        var h = '<div class="pol-table-wrap"><table class="pol-table" style="font-size:11px"><thead><tr><th>무선P \\ 유선P</th>';
+        for (j = 0; j < MRA_L_JAN.length; j++) h += '<th>' + MRA_L_JAN[j] + '↑</th>';
+        h += '</tr></thead><tbody>';
+        for (r = 0; r < MRA_W_JAN.length; r++) {
+          h += '<tr><td class="pd-dev">' + MRA_W_JAN[r] + '↑</td>';
+          for (j = 0; j < MRA_V_JAN[r].length; j++) h += '<td class="pd-seg" style="color:#475569">' + fmtNum(MRA_V_JAN[r][j]) + '</td>';
+          h += '</tr>';
+        }
+        html += h + '</tbody></table></div>';
+        continue;
+      }
+      if (e.tables) {
+        for (j = 0; j < e.tables.length; j++) {
+          var tb = e.tables[j];
+          html += '<div class="pol-sec-head"><span class="pol-sec-title" style="font-size:0.92em">' + esc(tb.title) + '</span></div>' +
+            polRefTableHtml(tb.head, tb.rows);
+        }
+        continue;
+      }
+      if (e.head && e.rows) html += polRefTableHtml(e.head, e.rows);
+    }
+    return html;
   }
 
   var POINT_BONUS_ROWS = [
@@ -12889,63 +13345,92 @@
       ' data-ptkey="' + esc(key) + '" value="' + (v ? String(v) : '') + '" placeholder="—" aria-label="' + esc(key) + '">';
   }
 
+  var POINT_BONUS_ROWS_JAN = [
+    ['airEdgeMnp', 'iPhone Air·갤럭시 S25 엣지 가점', '90K↑ · MNP'],
+    ['airEdgeMove', 'iPhone Air·갤럭시 S25 엣지 가점', '90K↑ · 기변'],
+    ['mnp', 'MNP 가점', '37K↑ · iPhone Air·S25 엣지 제외'],
+    ['flag010', '플래그십 가점', '110K↑ · 010 (AIP18P,PM·폴더블8·S26)'],
+    ['flagMove', '플래그십 가점', '110K↑ · 기변 (AIP18P,PM·폴더블8·S26)'],
+    ['ip17pmMove', 'iPhone 17P·17PM 가점', '90K↑ · 기변'],
+    ['feMove', 'iPhone 17e·S25 FE 가점', '61K↑ · 기변'],
+    ['kid010', '시나모롤 키즈폰', '37K↑ · 010'],
+    ['kidMnp', '시나모롤 키즈폰', '37K↑ · MNP'],
+    ['kidMove', '시나모롤 키즈폰', '37K↑ · 기변'],
+    ['budget010', '레드미·모토 가점', '37K↑ · 010'],
+    ['budgetMove', '레드미·모토 가점', '37K↑ · 기변']
+  ];
+  var POINT_SIM_SEGS_JAN = ['90K', '61K', '37K'];
+
   function renderPolPoints() {
-    var P = POLICY_DEFAULT.points, html = '', i;
+    /* v114 — 정책표와 같은 달(polMonth)의 MRA-00-01 포인트를 보여 준다. 기본은 1월 표(2027-01-01~) */
+    var isJan = polMonth === 'jan';
+    var P = isJan ? POLICY_JAN.points : POLICY_DEFAULT.points;
+    var pk = isJan ? 'PT|jan|' : 'PT|';
+    var pp = isJan ? 'jan|' : '';
+    var bonusRows = isJan ? POINT_BONUS_ROWS_JAN : POINT_BONUS_ROWS;
+    var simSegs = isJan ? POINT_SIM_SEGS_JAN : POINT_SIM_SEGS;
+    var html = '', i;
     html += '<div class="pol-sec-head"><span class="pol-sec-title">무선 상품 기본 포인트</span>' +
-      '<span class="pol-sec-note">MRA-00-01 · 12월 표(12/1~) = 11월과 같은 값 · 요금제 구간별 · 단위 P</span></div>';
+      '<span class="pol-sec-note">MRA-00-01 · ' + (isJan ? '1월 표(2027-01-01~)' : '12월 표(12/1~) = 11월과 같은 값') + ' · 요금제 구간별 · 단위 P</span></div>';
     html += '<div class="pol-table-wrap"><table class="pol-table"><thead><tr><th>요금제 구간</th><th>기본 포인트</th></tr></thead><tbody>';
     var baseKeys = ['120K', '110K', '90K', '61K', '37K'];
     for (i = 0; i < baseKeys.length; i++) {
       html += '<tr><td class="pd-dev">' + baseKeys[i] + ' 이상</td><td>' +
-        ptInputHtml('PT|base|' + baseKeys[i], polPoint('base|' + baseKeys[i], P.base[baseKeys[i]])) + ' P</td></tr>';
+        ptInputHtml(pk + 'base|' + baseKeys[i], polPoint(pp + 'base|' + baseKeys[i], P.base[baseKeys[i]])) + ' P</td></tr>';
     }
     html += '<tr><td class="pd-dev">2ND (세컨드 디바이스) · 010 기준</td><td>' +
-      ptInputHtml('PT|second', polPoint('second', P.second)) + ' P</td></tr>';
+      ptInputHtml(pk + 'second', polPoint(pp + 'second', P.second)) + ' P</td></tr>';
     html += '</tbody></table></div>';
 
-    /* v101 — SIM(010/MNP) · 12월 표 기타 */
+    /* v101 — SIM(010/MNP) · 기타 */
     html += '<div class="pol-sec-head"><span class="pol-sec-title">SIM 개통 포인트</span>' +
-      '<span class="pol-sec-note">12월 표 · SIM(010/MNP) · 기변 없음</span></div>';
+      '<span class="pol-sec-note">' + (isJan ? '1월 표 · SIM(010/MNP) · 90K·61K·37K 구간 · 기변 없음 (55K 없어짐)' : '12월 표 · SIM(010/MNP) · 기변 없음') + '</span></div>';
     html += '<div class="pol-table-wrap"><table class="pol-table"><thead><tr><th>요금제 구간</th><th>010</th><th>MNP</th></tr></thead><tbody>';
-    for (i = 0; i < POINT_SIM_SEGS.length; i++) {
-      var sSeg = POINT_SIM_SEGS[i], sDef = (P.sim && P.sim[sSeg]) || [0, 0];
+    for (i = 0; i < simSegs.length; i++) {
+      var sSeg = simSegs[i], sDef = (P.sim && P.sim[sSeg]) || [0, 0];
       html += '<tr><td class="pd-dev">' + sSeg + ' 이상</td><td>' +
-        ptInputHtml('PT|sim|' + sSeg + '|010', polPoint('sim|' + sSeg + '|010', sDef[0])) + ' P</td><td>' +
-        ptInputHtml('PT|sim|' + sSeg + '|MNP', polPoint('sim|' + sSeg + '|MNP', sDef[1])) + ' P</td></tr>';
+        ptInputHtml(pk + 'sim|' + sSeg + '|010', polPoint(pp + 'sim|' + sSeg + '|010', sDef[0])) + ' P</td><td>' +
+        ptInputHtml(pk + 'sim|' + sSeg + '|MNP', polPoint(pp + 'sim|' + sSeg + '|MNP', sDef[1])) + ' P</td></tr>';
     }
     html += '</tbody></table></div>';
 
     html += '<div class="pol-sec-head"><span class="pol-sec-title">무선 가점 포인트</span>' +
-      '<span class="pol-sec-note">12월 표(12/1~) · 조건이 맞으면 기본 포인트에 더해집니다</span></div>';
+      '<span class="pol-sec-note">' + (isJan ? '1월 표(2027-01-01~)' : '12월 표(12/1~)') + ' · 조건이 맞으면 기본 포인트에 더해집니다</span></div>';
     html += '<div class="pol-table-wrap"><table class="pol-table"><thead><tr><th style="min-width:150px">가점</th><th>기준</th><th>포인트</th></tr></thead><tbody>';
-    for (i = 0; i < POINT_BONUS_ROWS.length; i++) {
-      var b = POINT_BONUS_ROWS[i];
+    for (i = 0; i < bonusRows.length; i++) {
+      var b = bonusRows[i];
       html += '<tr><td class="pd-dev">' + esc(b[1]) + '</td><td class="pd-seg" style="color:#475569">' + esc(b[2]) + '</td><td>' +
-        ptInputHtml('PT|bonus|' + b[0], polPoint('bonus|' + b[0], P.bonus[b[0]])) + ' P</td></tr>';
+        ptInputHtml(pk + 'bonus|' + b[0], polPoint(pp + 'bonus|' + b[0], P.bonus[b[0]])) + ' P</td></tr>';
     }
     html += '</tbody></table></div>';
 
     html += '<div class="pol-sec-head"><span class="pol-sec-title">유선 포인트</span>' +
-      '<span class="pol-sec-note">순신규 / 약정갱신 · 단위 P · 아래 6행(선불·TV추가·U+I)은 12월 표</span></div>';
+      '<span class="pol-sec-note">순신규 / 약정갱신 · 단위 P · ' + (isJan ? '1월 표(12월 표와 같은 값) · 아래 6행(선불·TV추가·U+I) 포함' : '아래 6행(선불·TV추가·U+I)은 12월 표') + '</span></div>';
     html += '<div class="pol-table-wrap"><table class="pol-table"><thead><tr><th style="min-width:150px">상품</th><th>순신규</th><th>약정갱신</th></tr></thead><tbody>';
     for (i = 0; i < POINT_WIRED_ROWS.length; i++) {
       var w = POINT_WIRED_ROWS[i], def = P.wired[w[0]];
-      html += '<tr><td class="pd-dev">' + esc(w[1]) + '</td><td>' + ptInputHtml('PT|wired|' + w[0] + '0', polPoint('wired|' + w[0] + '0', def[0])) + ' P</td>' +
-        '<td>' + ptInputHtml('PT|wired|' + w[0] + '1', polPoint('wired|' + w[0] + '1', def[1])) + ' P</td></tr>';
+      html += '<tr><td class="pd-dev">' + esc(w[1]) + '</td><td>' + ptInputHtml(pk + 'wired|' + w[0] + '0', polPoint(pp + 'wired|' + w[0] + '0', def[0])) + ' P</td>' +
+        '<td>' + ptInputHtml(pk + 'wired|' + w[0] + '1', polPoint(pp + 'wired|' + w[0] + '1', def[1])) + ' P</td></tr>';
     }
     html += '</tbody></table></div>';
     $('polPoints').innerHTML = html;
   }
 
-  /* v103 — 정책 계산표에서 12월 표(지금) · 11월 표(지나간 달)를 골라 본다 */
-  var polMonth = 'dec';
-  function polCurTable() { return polMonth === 'nov' ? POLICY_DEFAULT.rebate : POLICY_DEC.rebate; }
+  /* v103 → v114 — 정책 계산표에서 1월 표(지금 기본) · 12월 표 · 11월 표(지나간 달)를 골라 본다 */
+  var polMonth = 'jan';
+  function polCurTable() {
+    if (polMonth === 'nov') return POLICY_DEFAULT.rebate;
+    if (polMonth === 'dec') return POLICY_DEC.rebate;
+    return POLICY_JAN.rebate;
+  }
   function setPolMonth(m) {
-    polMonth = m === 'nov' ? 'nov' : 'dec';
-    var bD = $('polMonthDec'), bN = $('polMonthNov');
+    polMonth = (m === 'nov' || m === 'dec') ? m : 'jan';
+    var bJ = $('polMonthJan'), bD = $('polMonthDec'), bN = $('polMonthNov');
+    if (bJ) bJ.classList.toggle('on', polMonth === 'jan');
     if (bD) bD.classList.toggle('on', polMonth === 'dec');
     if (bN) bN.classList.toggle('on', polMonth === 'nov');
     renderPolTables();
+    renderPolPoints();
   }
 
   // 정책표에 적힌 값(원) 모으기 — 칸을 비우면 기본값으로 돌아간다
@@ -13016,7 +13501,7 @@
         if (c.cut) br += ' <span class="cut">− ' + esc(c.cutLabel) + ' ' + fmtNum(c.cut) + '</span>';
         br += ' = <b>' + fmtNum(c.total) + '원</b>';
       } else if (c.pending) {
-        br += '<span style="color:#8A5200">1월 정책 표 미반영 (0원)</span>';
+        br += '<span style="color:#8A5200">정책 표 미반영 (0원)</span>';
       } else {
         br += '<span style="color:#94a3b8">정책 매칭 없음</span>';
       }
@@ -13098,7 +13583,7 @@
     var off = policyOffName(r);
     if (!disc && !conds.length && !off) return '';
     var html = '<span class="pol-badges">';
-    if (off) html += '<span class="pbadge off" title="' + esc(policyOffNote(r)) + '">1월 미운영</span>';
+    if (off) html += '<span class="pbadge off" title="' + esc(policyOffNote(r)) + '">2월 미운영</span>';
     if (disc) html += '<span class="pbadge ' + (disc === '요금할인' ? 'd2' : 'd1') + '">' +
       (disc === '요금할인' ? '요금할인' : '단말할인') + '</span>';
     for (var i = 0; i < conds.length; i++) {
@@ -16959,7 +17444,7 @@
     tot.pL = Math.round(tot.pL * 10) / 10;
     tot.emp.pW = Math.round(tot.emp.pW * 10) / 10;
     tot.emp.pL = Math.round(tot.emp.pL * 10) / 10;
-    tot.mra = mraMatrixAmount(tot.pW, tot.pL);   // 매장 MRA-00-01 (무선 P × 유선 P, VAT 포함)
+    tot.mra = mraMatrixAmount(tot.pW, tot.pL, month);   // 매장 MRA-00-01 (무선 P × 유선 P, VAT 포함 · 2027-01~ 1월 확장 표)
     /* 매장 지표 요약은 지표 적용 대상(직원) 기준 — 사장님은 지표에서 제외 */
     tot.metN = (incMet(tot.emp.k110, tot.emp.base, INC_RULE.k110) ? 1 : 0)
       + (incMet(tot.emp.ins, tot.emp.base, INC_RULE.ins) ? 1 : 0)
@@ -17188,16 +17673,56 @@
     [3050, 4250, 5500, 6900, 9500, 12250, 12685, 15200, 15760, 16320, 16880, 21515, 28450, 29050, 35680, 49535, 56550, 63750, 65310, 66885]
   ];
 
-  /* 무선 P · 유선 P → MRA-00-01 금액(원). 각각 '이상' 구간 중 가장 높은 칸을 쓴다 */
+  /* v114 — 1월 MRA-00-01 정책 운영 테이블 (2027-01-01 개통~)
+     · 12월 표(위 MRA_W·MRA_L·MRA_V)를 그대로 이어받아 오른쪽 225↑~1200↑ 20칸과 아래 1250↑~4000↑ 줄을 더한 표다
+       (앞 20칸·앞 16줄 값은 12월 표와 같다)
+     · 가로 = 유선 Point(10↑~1200↑ 40칸) / 세로 = 무선 Point(30↑~4000↑ 28줄) · 단위 천원 · VAT 포함 */
+  var MRA_W_JAN = [30, 50, 75, 100, 125, 150, 200, 250, 300, 400, 500, 600, 700, 800, 900, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000, 3250, 3500, 3750, 4000];
+  var MRA_L_JAN = [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 80, 90, 100, 125, 150, 175, 200,
+    225, 250, 275, 300, 325, 350, 375, 400, 425, 450, 475, 500, 550, 600, 650, 700, 750, 800, 1000, 1200];
+  var MRA_V_JAN = [
+    [1150, 1175, 1200, 1225, 1250, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275, 1275],
+    [1950, 2000, 2050, 2100, 2150, 2200, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250, 2250],
+    [3050, 3125, 3200, 3275, 3350, 3425, 3500, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575, 3575],
+    [3050, 4250, 4350, 4500, 4550, 5000, 5135, 5342, 5550, 5650, 5750, 5850, 5950, 5950, 5950, 5950, 5950, 5950, 5950, 5950, 5950, 5950, 5950, 5950, 5950, 5950, 5950, 5950, 5950, 5950, 5950, 5950, 5950, 5950, 5950, 5950, 5950, 5950, 5950, 5950],
+    [3050, 4250, 5500, 5750, 5850, 6500, 6700, 7000, 7300, 7425, 7550, 7675, 7800, 7925, 7925, 7925, 7925, 7925, 7925, 7925, 7925, 7925, 7925, 7925, 7925, 7925, 7925, 7925, 7925, 7925, 7925, 7925, 7925, 7925, 7925, 7925, 7925, 7925, 7925, 7925],
+    [3050, 4250, 5500, 6900, 7150, 7625, 8100, 8500, 8900, 9050, 9200, 9350, 9500, 9800, 10100, 10100, 10100, 10100, 10100, 10100, 10100, 10100, 10100, 10100, 10100, 10100, 10100, 10100, 10100, 10100, 10100, 10100, 10100, 10100, 10100, 10100, 10100, 10100, 10100, 10100],
+    [3050, 4250, 5500, 6900, 9500, 9850, 10205, 10555, 10910, 11260, 11615, 11965, 12315, 12670, 13020, 13375, 13725, 13725, 13725, 13725, 13725, 13725, 13725, 13725, 13725, 13725, 13725, 13725, 13725, 13725, 13725, 13725, 13725, 13725, 13725, 13725, 13725, 13725, 13725, 13725],
+    [3050, 4250, 5500, 6900, 9500, 12250, 12685, 13120, 13555, 13995, 14430, 14865, 15300, 15735, 16170, 16610, 17045, 17480, 17480, 17480, 17480, 17480, 17480, 17480, 17480, 17480, 17480, 17480, 17480, 17480, 17480, 17480, 17480, 17480, 17480, 17480, 17480, 17480, 17480, 17480],
+    [3050, 4250, 5500, 6900, 9500, 12250, 12685, 15200, 15760, 16320, 16880, 17440, 18000, 18560, 19120, 19680, 20240, 20800, 21365, 21365, 21365, 21365, 21365, 21365, 21365, 21365, 21365, 21365, 21365, 21365, 21365, 21365, 21365, 21365, 21365, 21365, 21365, 21365, 21365, 21365],
+    [3050, 4250, 5500, 6900, 9500, 12250, 12685, 15200, 15760, 16320, 16880, 21515, 22345, 23175, 24010, 24840, 25675, 26505, 27335, 28170, 29000, 29000, 29000, 29000, 29000, 29000, 29000, 29000, 29000, 29000, 29000, 29000, 29000, 29000, 29000, 29000, 29000, 29000, 29000, 29000],
+    [3050, 4250, 5500, 6900, 9500, 12250, 12685, 15200, 15760, 16320, 16880, 21515, 28450, 29050, 29650, 30250, 31500, 32750, 33925, 35100, 36300, 37500, 38700, 38700, 38700, 38700, 38700, 38700, 38700, 38700, 38700, 38700, 38700, 38700, 38700, 38700, 38700, 38700, 38700, 38700],
+    [3050, 4250, 5500, 6900, 9500, 12250, 12685, 15200, 15760, 16320, 16880, 21515, 28450, 29050, 35680, 36450, 37950, 39450, 40875, 42300, 43725, 45150, 46575, 48000, 49425, 49425, 49425, 49425, 49425, 49425, 49425, 49425, 49425, 49425, 49425, 49425, 49425, 49425, 49425, 49425],
+    [3050, 4250, 5500, 6900, 9500, 12250, 12685, 15200, 15760, 16320, 16880, 21515, 28450, 29050, 35680, 42700, 44135, 45570, 47005, 48445, 49880, 51315, 52750, 54185, 55620, 57060, 58495, 58495, 58495, 58495, 58495, 58495, 58495, 58495, 58495, 58495, 58495, 58495, 58495, 58495],
+    [3050, 4250, 5500, 6900, 9500, 12250, 12685, 15200, 15760, 16320, 16880, 21515, 28450, 29050, 35680, 49535, 50750, 51970, 53185, 54405, 55620, 56840, 58060, 59275, 60495, 61710, 62930, 64145, 65365, 66580, 67800, 67800, 67800, 67800, 67800, 67800, 67800, 67800, 67800, 67800],
+    [3050, 4250, 5500, 6900, 9500, 12250, 12685, 15200, 15760, 16320, 16880, 21515, 28450, 29050, 35680, 49535, 56550, 57935, 59325, 60710, 62095, 63480, 64870, 66255, 67640, 69025, 70415, 71800, 73185, 74570, 75960, 77345, 77345, 77345, 77345, 77345, 77345, 77345, 77345, 77345],
+    [3050, 4250, 5500, 6900, 9500, 12250, 12685, 15200, 15760, 16320, 16880, 21515, 28450, 29050, 35680, 49535, 56550, 63750, 65310, 66885, 68425, 69985, 71540, 73100, 74660, 76215, 77775, 79335, 80890, 82450, 84010, 85565, 87125, 87125, 87125, 87125, 87125, 87125, 87125, 87125],
+    [3050, 4250, 5500, 6900, 9500, 12250, 12685, 15200, 15760, 16320, 16880, 21515, 28450, 29050, 35680, 49535, 56550, 63750, 87500, 88930, 90360, 91790, 93225, 94655, 96085, 97515, 98945, 100375, 101805, 103235, 104670, 106100, 107530, 108960, 110390, 110390, 110390, 110390, 110390, 110390],
+    [3050, 4250, 5500, 6900, 9500, 12250, 12685, 15200, 15760, 16320, 16880, 21515, 28450, 29050, 35680, 49535, 56550, 63750, 87500, 117500, 118500, 119500, 120625, 121750, 122875, 124000, 125125, 126250, 126362, 126475, 126587, 128500, 129625, 130750, 131875, 133000, 134250, 134250, 134250, 134250],
+    [3050, 4250, 5500, 6900, 9500, 12250, 12685, 15200, 15760, 16320, 16880, 21515, 28450, 29050, 35680, 49535, 56550, 63750, 87500, 117500, 118500, 138750, 140000, 141250, 142500, 143750, 145000, 146250, 146375, 146500, 146625, 148750, 150000, 151250, 152500, 153750, 155000, 156250, 156250, 156250],
+    [3050, 4250, 5500, 6900, 9500, 12250, 12685, 15200, 15760, 16320, 16880, 21515, 28450, 29050, 35680, 49535, 56550, 63750, 87500, 117500, 118500, 138750, 159375, 160750, 161875, 163000, 164000, 165000, 165200, 165400, 165600, 169000, 171000, 173000, 175000, 177000, 179500, 182000, 187000, 187000],
+    [3050, 4250, 5500, 6900, 9500, 12250, 12685, 15200, 15760, 16320, 16880, 21515, 28450, 29050, 35680, 49535, 56550, 63750, 87500, 117500, 118500, 138750, 159375, 179100, 180300, 181500, 182625, 183750, 183975, 184200, 184425, 188250, 190500, 192750, 195000, 197250, 200250, 203250, 209250, 209250],
+    [3050, 4250, 5500, 6900, 9500, 12250, 12685, 15200, 15760, 16320, 16880, 21515, 28450, 29050, 35680, 49535, 56550, 63750, 87500, 117500, 118500, 138750, 159375, 179100, 198725, 202250, 203250, 204250, 204412, 204575, 204737, 207500, 210000, 212500, 215000, 217500, 220500, 223500, 229500, 235500],
+    [3050, 4250, 5500, 6900, 9500, 12250, 12685, 15200, 15760, 16320, 16880, 21515, 28450, 29050, 35680, 49535, 56550, 63750, 87500, 117500, 118500, 138750, 159375, 179100, 198725, 223850, 224950, 226050, 226160, 226270, 226380, 228250, 230300, 232350, 235050, 237750, 240500, 243250, 248750, 254250],
+    [3050, 4250, 5500, 6900, 9500, 12250, 12685, 15200, 15760, 16320, 16880, 21515, 28450, 29050, 35680, 49535, 56550, 63750, 87500, 117500, 118500, 138750, 159375, 179100, 198725, 223850, 224950, 248100, 248220, 248340, 248460, 250500, 252750, 255000, 257250, 259500, 261750, 264000, 270000, 276000],
+    [3050, 4250, 5500, 6900, 9500, 12250, 12685, 15200, 15760, 16320, 16880, 21515, 28450, 29050, 35680, 49535, 56550, 63750, 87500, 117500, 118500, 138750, 159375, 179100, 198725, 223850, 224950, 248100, 248220, 264500, 267000, 269500, 272000, 274550, 277100, 279650, 282200, 284900, 287600, 290300],
+    [3050, 4250, 5500, 6900, 9500, 12250, 12685, 15200, 15760, 16320, 16880, 21515, 28450, 29050, 35680, 49535, 56550, 63750, 87500, 117500, 118500, 138750, 159375, 179100, 198725, 223850, 224950, 248100, 248220, 264500, 267000, 287790, 290815, 293840, 296865, 299895, 302920, 305945, 308975, 312000],
+    [3050, 4250, 5500, 6900, 9500, 12250, 12685, 15200, 15760, 16320, 16880, 21515, 28450, 29050, 35680, 49535, 56550, 63750, 87500, 117500, 118500, 138750, 159375, 179100, 198725, 223850, 224950, 248100, 248220, 264500, 267000, 287790, 306000, 309000, 312000, 315000, 318000, 321000, 327000, 333000],
+    [3050, 4250, 5500, 6900, 9500, 12250, 12685, 15200, 15760, 16320, 16880, 21515, 28450, 29050, 35680, 49535, 56550, 63750, 87500, 117500, 118500, 138750, 159375, 179100, 198725, 223850, 224950, 248100, 248220, 264500, 267000, 287790, 306000, 327000, 330000, 333000, 336000, 339000, 345000, 351000]
+  ];
+
+  /* 무선 P · 유선 P → MRA-00-01 금액(원). 각각 '이상' 구간 중 가장 높은 칸을 쓴다
+     v114 — month 가 2027-01 이후면 1월 확장 표(MRA_*_JAN)를, 그 전이면 12월 표(MRA_W·MRA_L·MRA_V)를 쓴다 */
   function mraBucket(list, v) {
     var idx = -1, i;
     for (i = 0; i < list.length; i++) if (v >= list[i]) idx = i;
     return idx;
   }
-  function mraMatrixAmount(pw, pl) {
-    var r = mraBucket(MRA_W, Number(pw) || 0), c = mraBucket(MRA_L, Number(pl) || 0);
+  function mraMatrixAmount(pw, pl, month) {
+    var useJan = !!month && String(month) >= '2027-01';
+    var r = mraBucket(useJan ? MRA_W_JAN : MRA_W, Number(pw) || 0), c = mraBucket(useJan ? MRA_L_JAN : MRA_L, Number(pl) || 0);
     if (r < 0 || c < 0) return 0;
-    return (MRA_V[r] || [])[c] * 1000;
+    return ((useJan ? MRA_V_JAN : MRA_V)[r] || [])[c] * 1000;
   }
   var payMemo = null;
 
@@ -17295,7 +17820,7 @@
     /* 매장 MRA 합산 = MRA-00-01 운영 테이블(무선 P × 유선 P) 금액 — 유선 P 는 우리 매장 + 추가 유선 포인트 */
     var geosan = payGoesanLp(month);
     /* 유선 P 는 '우리 매장 + 추가 유선 포인트' 합산으로 표를 조회한다 */
-    var mraWon = mraMatrixAmount(st.tot.pW, st.tot.pL + geosan);
+    var mraWon = mraMatrixAmount(st.tot.pW, st.tot.pL + geosan, month);
     var storeBase = mraWon;
     for (i = 0; i < st.rows.length; i++) {
       var q0 = st.rows[i];
@@ -17419,9 +17944,9 @@
       var gs = payGoesanLp(month), plAll = stNow.tot.pL + gs;
       mraBox.innerHTML = '매장 MRA-00-01 — 무선 <b>' + stNow.tot.pW.toFixed(1) + 'P</b> × 유선 <b>' + plAll.toFixed(1) + 'P</b>' +
         (gs ? ' <span class="hint">(우리 매장 ' + stNow.tot.pL.toFixed(1) + 'P + 추가 ' + gs.toFixed(1) + 'P)</span>' : '') +
-        ' → <b>' + fmtNum(stNow.tot.pW && plAll ? mraMatrixAmount(stNow.tot.pW, plAll) : 0) + '원</b>' +
+        ' → <b>' + fmtNum(stNow.tot.pW && plAll ? mraMatrixAmount(stNow.tot.pW, plAll, month) : 0) + '원</b>' +
         (payMgrName() ? ' <span class="hint">· VAT 포함 · ' + payMgrName() + ' ' + (PAY_MGR[payMgrName()] || {}).rate + '% = ' +
-        fmtNum(Math.round(mraMatrixAmount(stNow.tot.pW, plAll) * ((PAY_MGR[payMgrName()] || {}).rate || 0) / 100)) + '원</span>' : '');
+        fmtNum(Math.round(mraMatrixAmount(stNow.tot.pW, plAll, month) * ((PAY_MGR[payMgrName()] || {}).rate || 0) / 100)) + '원</span>' : '');
     }
     var info = $('payInfoBody');
     if (info) {
@@ -17910,7 +18435,7 @@
     /* v100 — 2ND(2026-11) 는 빈칸 대신 0 으로 표시한다 */
     if (v.second) return '<span class="pol-zero" title="2ND(세컨드 디바이스) · 단가 0원 (2026-11)">0</span>';
     /* v103 — 1월 표 미반영(pending) → 수기값이 없으면 0 으로 보여 준다 */
-    if (v.pending && !v.manual) return '<span class="pol-zero" title="1월 정책 표 미반영 · MRA-00-01 포인트만 계산">0</span>';
+    if (v.pending && !v.manual) return '<span class="pol-zero" title="정책 표 미반영(2027-02~) · MRA-00-01 포인트만 계산">0</span>';
     if (v.manual) {
       if (isAdmin() && v.auto && v.auto !== v.manual) {
         return fmtNum(v.manual) + '<span class="pol-diff">정책 ' + fmtNum(v.auto) + '</span>';
@@ -18003,14 +18528,14 @@
     if (slots.w && slots.w !== '2ND' && plan > 0 && plan < 37000 && !planFloorOk(r)) out.push('37K 미만: 기본지급 제외(30K) 확인');
     if (RISK_12.test(txt)) out.push('12개월 약정: 유지기간·기본지급 확인');
     if (RISK_SEG.test(txt)) out.push('스쿨잼 · SEG 하향 주의');
-    /* v87 → v101 — 적색 표기 모델은 1월 정책·공시지원금 미운영 예정(12월은 표대로 운영) */
+    /* v87 → v101 → v114 — 1월 표의 적색 표기 = 「2월 정책 및 공시지원금 미운영 예정」 (1월까지는 운영) */
     var off = policyOffName(r);
-    if (off) out.push(off + ': 1월 정책·공시지원금 미운영 — 리베이트·포인트 0원');
+    if (off) out.push(off + ': 2월 정책·공시지원금 미운영 — 리베이트·포인트 0원');
     else {
       var redNow = policyOffModelOf(r.기종);
       var isoR = normalizeDate(r.개통일) || todayISO();
       if (redNow && isoR >= POINT_DEC_FROM && isoR < POLICY_OFF_FROM) {
-        out.push(redNow + ': 1월 정책·공시지원금 미운영 예정 모델 (12월은 운영)');
+        out.push(redNow + ': 2월 정책·공시지원금 미운영 예정 모델 (1월까지 운영)');
       }
     }
     return out;
@@ -21631,6 +22156,7 @@
         renderIncentivePanel();
         renderIncentiveBoard();
       });
+      if ($('polMonthJan')) $('polMonthJan').addEventListener('click', function () { setPolMonth('jan'); });
       if ($('polMonthDec')) $('polMonthDec').addEventListener('click', function () { setPolMonth('dec'); });
       if ($('polMonthNov')) $('polMonthNov').addEventListener('click', function () { setPolMonth('nov'); });
       if ($('pvMonthThis')) $('pvMonthThis').addEventListener('click', function () {
